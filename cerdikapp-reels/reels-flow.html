@@ -1,0 +1,352 @@
+<title>Cerdik Reels Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: an exercise-book page. Grid-paper ground, one long column, flowcharts drawn as stacked "question cards" joined by pencil lines. */
+:root {
+  --paper: #f6f8fc;
+  --grid: #dfe6f3;
+  --ink: #17233d;
+  --muted: #55627d;
+  --card: #ffffff;
+  --line: #c9d3e6;
+  --blue: #2346c8;      /* exercise-book cover */
+  --blue-soft: #e5ebff;
+  --yellow: #ffc83d;    /* pencil */
+  --yellow-soft: #fff4d4;
+  --red: #d83a3a;       /* teacher's marker */
+  --red-soft: #ffe7e5;
+  --green: #1d8a55;
+  --green-soft: #e1f5ea;
+  --display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1626; --grid: #1a2438; --ink: #e8edf8; --muted: #9aa8c4; --card: #161f33; --line: #2c3a57;
+    --blue: #7f9bff; --blue-soft: #1c2a52; --yellow: #ffd166; --yellow-soft: #3a3014;
+    --red: #ff7b72; --red-soft: #3d1c1c; --green: #4fd18f; --green-soft: #14321f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1626; --grid: #1a2438; --ink: #e8edf8; --muted: #9aa8c4; --card: #161f33; --line: #2c3a57;
+  --blue: #7f9bff; --blue-soft: #1c2a52; --yellow: #ffd166; --yellow-soft: #3a3014;
+  --red: #ff7b72; --red-soft: #3d1c1c; --green: #4fd18f; --green-soft: #14321f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 16px/1.6 var(--body);
+}
+.wrap {
+  max-width: 880px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  display: grid; gap: 56px;
+}
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 .78rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+section { display: grid; gap: 20px; }
+.lede { font-size: 1.15rem; color: var(--muted); }
+.hl { background: linear-gradient(transparent 55%, var(--yellow) 55%); padding: 0 2px; color: var(--ink); }
+.note {
+  border: 2px dashed var(--red); background: var(--red-soft); border-radius: 10px;
+  padding: 12px 16px; font-size: .95rem;
+}
+.note b { color: var(--red); }
+.tag-a { font: 500 .7rem/1 var(--mono); background: var(--red-soft); color: var(--red); border-radius: 4px; padding: 3px 6px; white-space: nowrap; }
+
+/* ---------- Flowchart ---------- */
+.flow { display: grid; gap: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 16px; align-items: start; }
+.row.solo { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
+.node {
+  position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+  padding: 14px 16px; display: grid; gap: 4px; min-width: 0;
+}
+.node .who { font: 500 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.node h3 { font-size: 1.08rem; }
+.node p { font-size: .93rem; color: var(--muted); }
+.node.hq { border-color: var(--blue); }
+.node.hq .who { color: var(--blue); }
+.node.aff { border-color: var(--yellow); background: var(--yellow-soft); }
+.node.aff .who { color: var(--ink); }
+.node.viewer { border-color: var(--line); }
+.node.money { border-color: var(--green); background: var(--green-soft); }
+.node.money .who { color: var(--green); }
+.node.decide { border-color: var(--red); border-style: solid; border-width: 2px 2px 2px 8px; }
+.node.decide .who { color: var(--red); }
+.side {
+  border: 2px dashed var(--line); border-radius: 12px; padding: 12px 14px; font-size: .9rem; color: var(--muted);
+  display: grid; gap: 4px; min-width: 0;
+}
+.side b { color: var(--ink); }
+.side .no { font: 500 .72rem/1 var(--mono); color: var(--red); text-transform: uppercase; letter-spacing: .06em; }
+.arrow {
+  height: 34px; width: calc((100% - 16px) * 1 / 1.8); position: relative; display: flex; align-items: center; justify-content: center;
+}
+.arrow::before { content: ""; position: absolute; top: 0; bottom: 8px; left: 50%; border-left: 2px solid var(--muted); }
+.arrow::after { content: ""; position: absolute; bottom: 0; left: calc(50% - 6px); border: 6px solid transparent; border-top: 8px solid var(--muted); border-bottom: 0; }
+.arrow span {
+  position: relative; z-index: 1; background: var(--paper); font: 500 .72rem/1 var(--mono); padding: 2px 6px;
+  color: var(--green); transform: translateX(28px);
+}
+.loop {
+  margin-top: 14px; border: 2px solid var(--blue); background: var(--blue-soft); border-radius: 12px; padding: 12px 16px;
+  font-size: .95rem;
+}
+.loop b { font-family: var(--display); color: var(--blue); font-size: 1.05rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 2px solid; vertical-align: -2px; margin-right: 6px; }
+
+@media (max-width: 640px) {
+  .row, .row.solo { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .arrow { width: 100%; }
+  .side { margin-left: 18px; }
+}
+
+/* ---------- Reel timeline ---------- */
+.reel { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.phone {
+  border: 3px solid var(--ink); border-radius: 26px; aspect-ratio: 9 / 16; max-width: 100%; background: var(--blue);
+  color: #fff; padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+}
+.phone .q { background: #fff; color: #17233d; border-radius: 12px; padding: 10px; font: 700 .95rem/1.3 var(--body); }
+.phone .q small { display: block; font: 500 .65rem/1 var(--mono); color: #2346c8; margin-bottom: 6px; letter-spacing: .05em; }
+.phone .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.phone .opts span { background: #e5ebff; border-radius: 8px; text-align: center; padding: 6px 0; font: 700 .85rem/1 var(--body); color: #17233d; }
+.phone .opts span.ok { background: #ffc83d; }
+.phone .timer { font: 500 .75rem/1 var(--mono); align-self: flex-end; background: #d83a3a; color: #fff; border-radius: 99px; padding: 4px 8px; }
+.phone .cta { background: #ffc83d; color: #17233d; border-radius: 10px; padding: 8px; text-align: center; font: 800 .9rem/1.2 var(--display); }
+.phone .cta small { display: block; font: 500 .65rem/1.2 var(--mono); }
+.beats { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.beats li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.beats .t { font: 500 .85rem/1.3 var(--mono); color: var(--blue); font-variant-numeric: tabular-nums; }
+.beats h3 { font-size: 1.05rem; }
+.beats p { font-size: .92rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .reel { grid-template-columns: minmax(0, 1fr); }
+  .phone { width: 200px; justify-self: center; }
+  .beats li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* ---------- Formats ---------- */
+.formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.fmt { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.fmt .hook { font-family: var(--display); font-weight: 700; font-size: 1.05rem; color: var(--blue); line-height: 1.25; }
+.fmt dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: .88rem; }
+.fmt dt { font: 500 .7rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.fmt dd { margin: 0; }
+
+/* ---------- Script ---------- */
+.script { background: var(--card); border: 2px solid var(--ink); border-radius: 12px; overflow-x: auto; }
+.script table { width: 100%; border-collapse: collapse; font-size: .93rem; min-width: 560px; }
+.script th, .script td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.script th { font: 500 .72rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--blue-soft); }
+.script td:first-child { font-family: var(--mono); font-size: .82rem; color: var(--blue); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.script tr:last-child td { border-bottom: 0; }
+
+/* ---------- Commission + rules ---------- */
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tier { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 4px; }
+.tier .lvl { font: 800 1.3rem/1 var(--display); }
+.tier .req { font: 500 .78rem/1.3 var(--mono); color: var(--muted); }
+.tier .pay { font-size: .95rem; }
+.tier:nth-child(1) .lvl { color: var(--muted); }
+.tier:nth-child(2) .lvl { color: var(--blue); }
+.tier:nth-child(3) .lvl { color: var(--green); }
+.tier:nth-child(4) { border-color: var(--yellow); background: var(--yellow-soft); }
+.rules { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 70ch; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.day { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 4px; align-content: start; }
+.day b { font: 500 .75rem/1 var(--mono); color: var(--blue); }
+.day span { font-size: .85rem; }
+@media (max-width: 760px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+
+<div class="wrap">
+
+<header style="display:grid; gap:16px;">
+  <div class="eyebrow">Cerdik · Affiliate reels playbook</div>
+  <h1>Every reel is level 1 of the game.</h1>
+  <p class="lede">The viewer plays a 30-second mini quiz inside the reel. To play level 2, they tap the affiliate's link. <span class="hl">The reel teaches, entertains and sells in one go</span>, and every sign-up from that link pays the affiliate.</p>
+  <div class="note"><b>Read before using:</b> this session's network blocked cerdikapp.com, so I could not read the site. Anything marked <span class="tag-a">assumption</span> (subjects, school levels, commission numbers) must be checked against the real product and replaced.</div>
+</header>
+
+<!-- ============ FLOW 1 ============ -->
+<section>
+  <div class="eyebrow">Flow 1 · The money loop</div>
+  <h2>How a reel turns into commission</h2>
+  <div class="legend">
+    <span><i style="border-color:var(--blue)"></i>Cerdik HQ</span>
+    <span><i style="border-color:var(--yellow);background:var(--yellow-soft)"></i>Affiliate</span>
+    <span><i style="border-color:var(--line)"></i>Viewer / parent</span>
+    <span><i style="border-color:var(--red)"></i>Decision</span>
+    <span><i style="border-color:var(--green);background:var(--green-soft)"></i>Money</span>
+  </div>
+
+  <div class="flow">
+    <div class="row solo">
+      <div class="node hq"><span class="who">Cerdik HQ · every Monday</span><h3>Drop the weekly content kit</h3><p>10 quiz questions taken from the real game, 3 reel templates, a trending sound list, caption and hashtag lines, and the week's theme (e.g. "Darjah 3 Sains week" <span class="tag-a">assumption</span>).</p></div>
+      <div class="side"><b>Why HQ does this</b>Affiliates are not editors. If filming takes 10 minutes, they post daily. If it takes 2 hours, they stop.</div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="row solo">
+      <div class="node aff"><span class="who">Affiliate</span><h3>Join and get a personal link + code</h3><p>Sign up on an affiliate page → receive <code>cerdikapp.com/?ref=AINA</code> and code <code>AINA10</code> (gives the parent a small discount, so they actually use it).</p></div>
+      <div class="side"><b>Who makes good affiliates</b>Parents with kids aged 6–12, tuition teachers, mummy/daddy influencers, kindergarten owners.</div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="row solo">
+      <div class="node aff"><span class="who">Affiliate · 10 min</span><h3>Pick a format and film</h3><p>Screen-record the game + face cam or the kid's hands playing. Use one of the 6 formats below. Overlay the question with a countdown.</p></div>
+      <div class="side"><b>Phone only</b>Screen record → CapCut template from HQ → export 9:16, 20–35 s.</div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="row solo">
+      <div class="node aff"><span class="who">Affiliate</span><h3>Post with the code in 3 places</h3><p>TikTok, IG Reels, FB Reels, YouTube Shorts. Code on screen in the last 3 s, in the caption, and in a pinned comment. Link in bio.</p></div>
+      <div class="side"><b>Caption pattern</b>"Anak you boleh jawab? Comment jawapan 👇 Nak main level seterusnya, comment CERDIK."</div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="row">
+      <div class="node viewer"><span class="who">Viewer</span><h3>Watches and plays along</h3><p>Pauses, guesses the answer, waits for the reveal. Shows it to their kid. This is why reels with a question get watched to the end.</p></div>
+      <div class="side"><span class="no">Scrolls past</span>Nothing lost. The algorithm still counts the watch time. Hooks are tested weekly (see Flow 2).</div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="row">
+      <div class="node decide"><span class="who">Decision · engages?</span><h3>Comments the answer or the keyword "CERDIK"</h3><p>Comments push the reel to more people. The keyword triggers an auto-DM with the affiliate's link (ManyChat or a similar tool).</p></div>
+      <div class="side"><span class="no">No comment</span>Can still tap the link in bio. The ref code in the link tracks them either way.</div>
+    </div>
+    <div class="arrow"><span>yes</span></div>
+
+    <div class="row solo">
+      <div class="node viewer"><span class="who">Parent</span><h3>Lands on Cerdik with the ref tag</h3><p>A 30-day cookie saves the affiliate's code. The landing page opens straight into "Play the next level free". No long form first.</p></div>
+      <div class="side"><b>Same question as the reel</b>Continuing from the reel's question feels like the next level, not like an ad.</div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="row">
+      <div class="node decide"><span class="who">Decision · pays?</span><h3>Free trial → paid plan</h3><p>Kid plays during the trial, and the parent sees progress (stars, levels, weak topics).</p></div>
+      <div class="side"><span class="no">Not yet</span><b>Nurture, don't drop.</b> Day 1, 3 and 6 WhatsApp/email: "Aina got 8/10 in Matematik today 🎉" + the affiliate code's expiring discount. Loops back to this decision.</div>
+    </div>
+    <div class="arrow"><span>yes</span></div>
+
+    <div class="row solo">
+      <div class="node money"><span class="who">Money</span><h3>Commission goes to the affiliate</h3><p>Shown live on the affiliate dashboard: clicks → trials → paid. Paid out monthly once the refund window has passed.</p></div>
+      <div class="side"><b>Recurring commission</b>Pay a share of renewals too, so affiliates keep sending their existing followers back.</div>
+    </div>
+  </div>
+
+  <div class="loop"><b>↺ The flywheel:</b> HQ checks which reels brought the most paid sign-ups → turns the best ones into the next week's templates and runs them as paid ads (TikTok Spark Ads / IG partnership ads, with the affiliate's permission) → that affiliate gets a bonus and climbs the leaderboard → everyone copies what works.</div>
+</section>
+
+<!-- ============ FLOW 2 ============ -->
+<section>
+  <div class="eyebrow">Flow 2 · Inside one reel</div>
+  <h2>The 30-second structure</h2>
+  <p>Every format follows the same five beats. The viewer is given a reason to stay at each step.</p>
+  <div class="reel">
+    <div class="phone" aria-hidden="true">
+      <span class="timer">⏱ 0:05</span>
+      <div class="q"><small>DARJAH 3 · MATEMATIK</small>Ali ada 48 guli. Dia beri ¼ kepada adik. Berapa tinggal?<div class="opts"><span>12</span><span class="ok">36</span><span>24</span><span>44</span></div></div>
+      <div class="cta">Main level 2 percuma<small>code AINA10 · link in bio</small></div>
+    </div>
+    <ol class="beats">
+      <li><span class="t">0:00–0:03</span><div><h3>Hook</h3><p>A challenge to the adult watching: "90% of parents get this Darjah 3 question wrong." Big text, the kid's face or a buzzer sound.</p></div></li>
+      <li><span class="t">0:03–0:08</span><div><h3>The question</h3><p>Question card on screen with 4 answers and a visible countdown. Voice: "Pause and answer. Comment your answer."</p></div></li>
+      <li><span class="t">0:08–0:18</span><div><h3>Gameplay</h3><p>Screen recording of the kid actually playing: points popping, combo, level-up animation. This shows "learning = game" without saying it.</p></div></li>
+      <li><span class="t">0:18–0:24</span><div><h3>Reveal + reaction</h3><p>Correct answer flashes, the kid celebrates, a stars/badge earned screen. Add a one-line "trick" so the reel teaches something.</p></div></li>
+      <li><span class="t">0:24–0:30</span><div><h3>Call to action</h3><p>"Level 2 is harder. Main free, link in bio, code AINA10." The code stays on screen for at least 3 seconds.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ FORMATS ============ -->
+<section>
+  <div class="eyebrow">6 formats to rotate</div>
+  <h2>Reel formats</h2>
+  <p>Rotating formats keeps the account interesting. The quiz-and-reveal core stays the same, so viewers always get to play.</p>
+  <div class="formats">
+    <div class="fmt"><div class="hook">"Boleh you lawan budak Darjah 2?"</div><dl><dt>Who</dt><dd>Parent or affiliate vs the game timer</dd><dt>Why</dt><dd>Adults hate losing to a 8-year-old. Very high comments.</dd></dl></div>
+    <div class="fmt"><div class="hook">Parent vs kid PK</div><dl><dt>Who</dt><dd>Split screen: mum and kid answer the same 3 questions</dd><dt>Why</dt><dd>Family drama + a scoreboard. Kid winning is the best ending.</dd></dl></div>
+    <div class="fmt"><div class="hook">"Soalan Hari Ini" daily quiz</div><dl><dt>Who</dt><dd>Any affiliate, same series every day</dd><dt>Why</dt><dd>A series brings followers back daily. Answer is revealed in the next day's reel.</dd></dl></div>
+    <div class="fmt"><div class="hook">Screen time → learning time</div><dl><dt>Who</dt><dd>Parent, before/after style</dd><dt>Why</dt><dd>"He used to play games 3 hours. Now he still plays, but look what he's learning." Speaks to parent guilt.</dd></dl></div>
+    <div class="fmt"><div class="hook">Level-up reaction</div><dl><dt>Who</dt><dd>Kid's hands + voice only (no face needed)</dd><dt>Why</dt><dd>The celebration is real emotion. Easiest format for shy affiliates.</dd></dl></div>
+    <div class="fmt"><div class="hook">Teacher's 1-minute trick</div><dl><dt>Who</dt><dd>Tuition teacher affiliates</dd><dt>Why</dt><dd>Teaches a fast method, then "practise it as a game here". Builds trust and authority.</dd></dl></div>
+  </div>
+</section>
+
+<!-- ============ SCRIPT ============ -->
+<section>
+  <div class="eyebrow">Sample script · format 1</div>
+  <h2>"Boleh you lawan budak Darjah 3?"</h2>
+  <div class="script">
+    <table>
+      <thead><tr><th>Time</th><th>On screen</th><th>Voice / sound</th></tr></thead>
+      <tbody>
+        <tr><td>0:00</td><td>Text: "Budak Darjah 3 jawab dalam 5 saat. You?"</td><td>Trending sound, buzzer</td></tr>
+        <tr><td>0:03</td><td>Question card: 48 guli, beri ¼ kepada adik. Options 12 / 36 / 24 / 44. Countdown 5…1</td><td>"Pause. Jawab dalam comment."</td></tr>
+        <tr><td>0:08</td><td>Screen recording: kid taps 36, coins burst, combo ×3</td><td>Game sound effects</td></tr>
+        <tr><td>0:18</td><td>"36 ✅" big. Small text: "¼ of 48 = 12, so 48 − 12 = 36"</td><td>Kid: "Senang je!"</td></tr>
+        <tr><td>0:24</td><td>"Level 2 lagi susah 😈 Main FREE · code AINA10 · link in bio"</td><td>"Anak you boleh? Comment CERDIK, I send link."</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ WEEK ============ -->
+<section>
+  <div class="eyebrow">Posting rhythm</div>
+  <h2>A week for one affiliate</h2>
+  <div class="week">
+    <div class="day"><b>MON</b><span>Daily quiz (new kit)</span></div>
+    <div class="day"><b>TUE</b><span>Parent vs kid PK</span></div>
+    <div class="day"><b>WED</b><span>Daily quiz</span></div>
+    <div class="day"><b>THU</b><span>Teacher's trick</span></div>
+    <div class="day"><b>FRI</b><span>Level-up reaction</span></div>
+    <div class="day"><b>SAT</b><span>"Lawan budak" challenge</span></div>
+    <div class="day"><b>SUN</b><span>Screen time story + weekly result</span></div>
+  </div>
+</section>
+
+<!-- ============ COMMISSION ============ -->
+<section>
+  <div class="eyebrow">Affiliate earnings · example to adapt</div>
+  <h2>Tiers that make affiliates post more</h2>
+  <p>These numbers are placeholders <span class="tag-a">assumption</span>. Set them from Cerdik's real price and margin.</p>
+  <div class="tiers">
+    <div class="tier"><span class="lvl">Pelajar</span><span class="req">0–9 paid sign-ups / month</span><span class="pay">20% of first payment</span></div>
+    <div class="tier"><span class="lvl">Cikgu</span><span class="req">10–29 / month</span><span class="pay">25% first payment + 10% renewals for 6 months</span></div>
+    <div class="tier"><span class="lvl">Guru Besar</span><span class="req">30+ / month</span><span class="pay">30% first payment + 10% renewals for 12 months</span></div>
+    <div class="tier"><span class="lvl">Monthly bonus</span><span class="req">Top 3 on the leaderboard</span><span class="pay">Cash bonus + their reel used in a paid ad</span></div>
+  </div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section>
+  <div class="eyebrow">Rules for every affiliate</div>
+  <h2>Keep it safe and believable</h2>
+  <ol class="rules">
+    <li>Only film children with their parent's written permission. No school uniform with the school name, no full name, no location.</li>
+    <li>Mark paid posts: use TikTok's "content disclosure" toggle / IG "Paid partnership", or write #ad or #affiliate.</li>
+    <li>No promises like "guaranteed A in UPSR/exams". Show real gameplay and real reactions only.</li>
+    <li>Use only questions from the HQ kit, so every answer shown is correct.</li>
+    <li>Use the platform's licensed sounds; don't use copyrighted cartoon characters or music outside the app's library.</li>
+  </ol>
+</section>
+
+</div>
