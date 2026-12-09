@@ -173,179 +173,208 @@ section { display: grid; gap: 20px; }
 .day b { font: 500 .75rem/1 var(--mono); color: var(--blue); }
 .day span { font-size: .85rem; }
 @media (max-width: 760px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Economics ---------- */
+.econ { display: grid; gap: 14px; }
+.econ-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; }
+.econ-row .lbl { font-family: var(--display); font-weight: 700; line-height: 1.2; }
+.econ-row .lbl small { display: block; font: 500 .75rem/1.3 var(--mono); color: var(--muted); font-weight: 500; }
+.bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; border: 2px solid var(--ink); min-width: 0; }
+.bar span { display: flex; align-items: center; justify-content: center; font: 500 .8rem/1 var(--mono); white-space: nowrap; overflow: hidden; padding: 0 6px; }
+.bar .a { background: var(--yellow); color: #17233d; }
+.bar .h { background: var(--blue); color: #fff; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.fact { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+.fact b { font: 800 1.35rem/1.1 var(--display); color: var(--blue); }
+.fact span { font-size: .85rem; color: var(--muted); }
+.qs { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 70ch; }
+.src { font-size: .85rem; color: var(--muted); }
+.src a { color: var(--blue); }
+@media (max-width: 640px) { .econ-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 </style>
 
 <div class="wrap">
 
 <header style="display:grid; gap:16px;">
-  <div class="eyebrow">Cerdik · Affiliate reels playbook</div>
-  <h1>Every reel is level 1 of the game.</h1>
-  <p class="lede">The viewer plays a 30-second mini quiz inside the reel. To play level 2, they tap the affiliate's link. <span class="hl">The reel teaches, entertains and sells in one go</span>, and every sign-up from that link pays the affiliate.</p>
-  <div class="note"><b>Read before using:</b> this session's network blocked cerdikapp.com, so I could not read the site. Anything marked <span class="tag-a">assumption</span> (subjects, school levels, commission numbers) must be checked against the real product and replaced.</div>
+  <div class="eyebrow">CerdikApp · business &amp; affiliate model</div>
+  <h1>Parents who bought it sell it to other parents.</h1>
+  <p class="lede">CerdikApp sells a RM47 yearly pack of kampung-style learning games. Its sales channel is its own buyers: every buyer can activate an affiliate link and earns <span class="hl">RM30 for each pack sold through it</span>. Reels are how those buyer-affiliates show other parents the product.</p>
+  <p class="src">Read from cerdikapp.com on 9 Dec 2026: home, <a href="https://cerdikapp.com/join">/join</a>, <a href="https://cerdikapp.com/dasar/affiliate">affiliate terms</a> (v2026-12-08.2), <a href="https://cerdikapp.com/bayar">checkout</a> and <a href="https://cerdikapp.com/dasar/bayaran-balik">refund policy</a>. Operated by VDM Asia Sdn. Bhd.</p>
 </header>
 
-<!-- ============ FLOW 1 ============ -->
+<!-- ============ PRODUCT FACTS ============ -->
 <section>
-  <div class="eyebrow">Flow 1 · The money loop</div>
-  <h2>How a reel turns into commission</h2>
+  <div class="eyebrow">What is being sold</div>
+  <h2>The offer</h2>
+  <div class="facts">
+    <div class="fact"><b>RM47</b><span>Pek Lengkap, 1 year, all 12 games. Shown against RM548 if bought one by one</span></div>
+    <div class="fact"><b>RM39</b><span>One game, 1 year (Kisah Kampung: RM119)</span></div>
+    <div class="fact"><b>4 kids</b><span>One family account, a profile per child, parent dashboard</span></div>
+    <div class="fact"><b>291 levels</b><span>Maths, BM, English, Sains, Pendidikan Islam, KSSR, ages 4–12</span></div>
+    <div class="fact"><b>No renewal charge</b><span>One-off payment. The parent chooses to renew after a year</span></div>
+    <div class="fact"><b>7 days</b><span>Full refund, no questions. Free levels to try before paying</span></div>
+  </div>
+  <p>Selling points parents care about: no ads, plays offline, works in the browser on cheap phones (no app download), traditional games (batu seremban, congkak, wau, kedai runcit, pecahan kuih). Pays by FPX, DuitNow QR, Touch 'n Go or GrabPay through CHIP.</p>
+</section>
+
+<!-- ============ ECONOMICS ============ -->
+<section>
+  <div class="eyebrow">Where each ringgit goes</div>
+  <h2>Money per sale through an affiliate link</h2>
+  <div class="econ">
+    <div class="econ-row"><div class="lbl">Pek Lengkap<small>RM47</small></div><div class="bar"><span class="a" style="flex:30">Affiliate RM30 · 64%</span><span class="h" style="flex:17">RM17</span></div></div>
+    <div class="econ-row"><div class="lbl">One game<small>RM39</small></div><div class="bar"><span class="a" style="flex:20">Affiliate RM20 · 51%</span><span class="h" style="flex:19">CerdikApp RM19</span></div></div>
+    <div class="econ-row"><div class="lbl">Kisah Kampung<small>RM119</small></div><div class="bar"><span class="a" style="flex:60">Affiliate RM60 · 50%</span><span class="h" style="flex:59">CerdikApp RM59</span></div></div>
+  </div>
   <div class="legend">
-    <span><i style="border-color:var(--blue)"></i>Cerdik HQ</span>
+    <span><i style="border-color:var(--ink);background:var(--yellow)"></i>Affiliate commission (from the terms)</span>
+    <span><i style="border-color:var(--ink);background:var(--blue)"></i>Left for CerdikApp, before the payment gateway fee and refunds</span>
+  </div>
+  <p>The pack is the main product, and it pays the affiliate more than half its price. In practice, CerdikApp pays RM30 to get a family instead of spending on ads. It only pays when a sale clears the refund window.</p>
+</section>
+
+<!-- ============ FLOW 1: AFFILIATE JOURNEY ============ -->
+<section>
+  <div class="eyebrow">Flow 1 · The affiliate's journey</div>
+  <h2>From parent to affiliate to payout</h2>
+  <div class="legend">
+    <span><i style="border-color:var(--blue)"></i>CerdikApp</span>
     <span><i style="border-color:var(--yellow);background:var(--yellow-soft)"></i>Affiliate</span>
-    <span><i style="border-color:var(--line)"></i>Viewer / parent</span>
-    <span><i style="border-color:var(--red)"></i>Decision</span>
+    <span><i style="border-color:var(--line)"></i>New parent</span>
+    <span><i style="border-color:var(--red)"></i>Check / decision</span>
     <span><i style="border-color:var(--green);background:var(--green-soft)"></i>Money</span>
   </div>
 
   <div class="flow">
     <div class="row solo">
-      <div class="node hq"><span class="who">Cerdik HQ · every Monday</span><h3>Drop the weekly content kit</h3><p>10 quiz questions taken from the real game, 3 reel templates, a trending sound list, caption and hashtag lines, and the week's theme (e.g. "Darjah 3 Sains week" <span class="tag-a">assumption</span>).</p></div>
-      <div class="side"><b>Why HQ does this</b>Affiliates are not editors. If filming takes 10 minutes, they post daily. If it takes 2 hours, they stop.</div>
+      <div class="node aff"><span class="who">Step 1 · Parent</span><h3>Buys the pack (or one game)</h3><p>Only buyers with an active pack or game can be affiliates. Must be 18+. Joining is free.</p></div>
+      <div class="side"><b>Why buyers only</b>The affiliate has used the product with their own kids, so what they say in a reel is real.</div>
     </div>
     <div class="arrow"></div>
-
     <div class="row solo">
-      <div class="node aff"><span class="who">Affiliate</span><h3>Join and get a personal link + code</h3><p>Sign up on an affiliate page → receive <code>cerdikapp.com/?ref=AINA</code> and code <code>AINA10</code> (gives the parent a small discount, so they actually use it).</p></div>
-      <div class="side"><b>Who makes good affiliates</b>Parents with kids aged 6–12, tuition teachers, mummy/daddy influencers, kindergarten owners.</div>
+      <div class="node aff"><span class="who">Step 2 · Parent</span><h3>Plays with their kids</h3><p>The /join page asks them to do this first so they know the product. These play sessions are what they film for reels.</p></div>
+      <div class="side"><b>Content comes for free</b>Their own kid's level-ups, stars and kampung become the reel footage.</div>
     </div>
     <div class="arrow"></div>
-
     <div class="row solo">
-      <div class="node aff"><span class="who">Affiliate · 10 min</span><h3>Pick a format and film</h3><p>Screen-record the game + face cam or the kid's hands playing. Use one of the 6 formats below. Overlay the question with a countdown.</p></div>
-      <div class="side"><b>Phone only</b>Screen record → CapCut template from HQ → export 9:16, 20–35 s.</div>
+      <div class="node aff"><span class="who">Step 3 · Affiliate</span><h3>Activates affiliate → gets a link + referral code</h3><p>Commission rates are shown in their dashboard. Buyer names are masked.</p></div>
+      <div class="side"><b>Checkout field</b>"Ada kod rujukan kawan? (pilihan)" lets a buyer type the code if they didn't use the link. The site doesn't mention a discount for using it.</div>
     </div>
     <div class="arrow"></div>
-
     <div class="row solo">
-      <div class="node aff"><span class="who">Affiliate</span><h3>Post with the code in 3 places</h3><p>TikTok, IG Reels, FB Reels, YouTube Shorts. Code on screen in the last 3 s, in the caption, and in a pinned comment. Link in bio.</p></div>
-      <div class="side"><b>Caption pattern</b>"Anak you boleh jawab? Comment jawapan 👇 Nak main level seterusnya, comment CERDIK."</div>
+      <div class="node aff"><span class="who">Step 4 · Affiliate</span><h3>Posts reels with the link / code</h3><p>Organic posts only on TikTok, IG, FB and Shorts, plus WhatsApp to people who want it. See Flow 2.</p></div>
+      <div class="side"><span class="no">Not allowed</span>Paid ads using the name "CerdikApp", spam, adding people to groups without permission, promising income or exam results.</div>
     </div>
     <div class="arrow"></div>
-
     <div class="row">
-      <div class="node viewer"><span class="who">Viewer</span><h3>Watches and plays along</h3><p>Pauses, guesses the answer, waits for the reveal. Shows it to their kid. This is why reels with a question get watched to the end.</p></div>
-      <div class="side"><span class="no">Scrolls past</span>Nothing lost. The algorithm still counts the watch time. Hooks are tested weekly (see Flow 2).</div>
+      <div class="node viewer"><span class="who">Step 5 · New parent</span><h3>Taps link → plays free levels → pays RM47</h3><p>Pays by FPX / DuitNow QR / e-wallet QR. The family account opens immediately.</p></div>
+      <div class="side"><span class="no">Doesn't buy</span>No commission. They can still type the code at checkout later.</div>
     </div>
     <div class="arrow"></div>
-
     <div class="row">
-      <div class="node decide"><span class="who">Decision · engages?</span><h3>Comments the answer or the keyword "CERDIK"</h3><p>Comments push the reel to more people. The keyword triggers an auto-DM with the affiliate's link (ManyChat or a similar tool).</p></div>
-      <div class="side"><span class="no">No comment</span>Can still tap the link in bio. The ref code in the link tracks them either way.</div>
+      <div class="node decide"><span class="who">Step 6 · 14-day hold</span><h3>Did the sale survive the 7-day refund?</h3><p>Commission is held 14 days after payment.</p></div>
+      <div class="side"><span class="no">Refunded</span>Commission cancelled. This is why reels must be honest: overselling creates refunds, and refunds cancel pay.</div>
     </div>
-    <div class="arrow"><span>yes</span></div>
-
+    <div class="arrow"><span>cleared</span></div>
     <div class="row solo">
-      <div class="node viewer"><span class="who">Parent</span><h3>Lands on Cerdik with the ref tag</h3><p>A 30-day cookie saves the affiliate's code. The landing page opens straight into "Play the next level free". No long form first.</p></div>
-      <div class="side"><b>Same question as the reel</b>Continuing from the reel's question feels like the next level, not like an ad.</div>
-    </div>
-    <div class="arrow"></div>
-
-    <div class="row">
-      <div class="node decide"><span class="who">Decision · pays?</span><h3>Free trial → paid plan</h3><p>Kid plays during the trial, and the parent sees progress (stars, levels, weak topics).</p></div>
-      <div class="side"><span class="no">Not yet</span><b>Nurture, don't drop.</b> Day 1, 3 and 6 WhatsApp/email: "Aina got 8/10 in Matematik today 🎉" + the affiliate code's expiring discount. Loops back to this decision.</div>
-    </div>
-    <div class="arrow"><span>yes</span></div>
-
-    <div class="row solo">
-      <div class="node money"><span class="who">Money</span><h3>Commission goes to the affiliate</h3><p>Shown live on the affiliate dashboard: clicks → trials → paid. Paid out monthly once the refund window has passed.</p></div>
-      <div class="side"><b>Recurring commission</b>Pay a share of renewals too, so affiliates keep sending their existing followers back.</div>
+      <div class="node money"><span class="who">Step 7 · Money</span><h3>Paid weekly once the balance is RM50 or more</h3><p>Sent to a Malaysian bank account in the affiliate's own name. Each payout is approved by two people. The affiliate reports it to LHDN as income.</p></div>
+      <div class="side"><b>In practice</b>2 packs sold (RM60) is the first payout. 2 sales also earns back more than the RM47 they paid.</div>
     </div>
   </div>
 
-  <div class="loop"><b>↺ The flywheel:</b> HQ checks which reels brought the most paid sign-ups → turns the best ones into the next week's templates and runs them as paid ads (TikTok Spark Ads / IG partnership ads, with the affiliate's permission) → that affiliate gets a bonus and climbs the leaderboard → everyone copies what works.</div>
+  <div class="loop"><b>↺ How it grows:</b> each new parent who buys can become an affiliate too and film their own kids. The affiliate who brought them gets <b>nothing</b> for that. The terms pay no commission for recruiting affiliates. Each affiliate earns only from their own sales, so this is a referral programme, not a pyramid.</div>
 </section>
 
-<!-- ============ FLOW 2 ============ -->
+<!-- ============ FLOW 2: REEL → SALE ============ -->
 <section>
-  <div class="eyebrow">Flow 2 · Inside one reel</div>
+  <div class="eyebrow">Flow 2 · How a reel turns into a sale</div>
+  <h2>The reel funnel</h2>
+  <div class="flow">
+    <div class="row solo">
+      <div class="node hq"><span class="who">CerdikApp · weekly</span><h3>Sends a content kit to affiliates</h3><p>A theme (e.g. "Pecahan Kuih week"), 5 questions taken from real levels, caption lines, a CapCut template, and a reminder of the do/don't rules.</p></div>
+      <div class="side"><b>Why</b>Most affiliates are parents, not editors. A kit makes a reel a 10-minute job.</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="row solo">
+      <div class="node aff"><span class="who">Affiliate</span><h3>Films their own kid playing</h3><p>Screen recording + hands or voice. The quiz question goes on screen so viewers play along.</p></div>
+      <div class="side"><b>Privacy</b>Hands and voice are enough. No face, name or school needed.</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="row">
+      <div class="node decide"><span class="who">Viewer</span><h3>Answers in the comments or types "CERDIK"</h3><p>The keyword sends the link by auto-DM. This counts as consent, so it isn't spam.</p></div>
+      <div class="side"><span class="no">Just watches</span>Link in bio and code in the caption are still there.</div>
+    </div>
+    <div class="arrow"><span>clicks</span></div>
+    <div class="row solo">
+      <div class="node viewer"><span class="who">Parent</span><h3>Lands on a free level of the same game</h3><p>Link straight to the game in the reel (e.g. /play/pecahan) with the referral attached, so the kid plays the "next level" right away.</p></div>
+      <div class="side"><b>Check with tech</b>Confirm the referral still counts if the parent plays first and pays later (see questions below).</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="row solo">
+      <div class="node money"><span class="who">Sale</span><h3>RM47 paid → RM30 to the affiliate after 14 days</h3><p>CerdikApp then sees which reels and themes sell, and puts those in next week's kit.</p></div>
+      <div class="side"><b>CerdikApp can boost</b>The no-paid-ads rule is for affiliates. CerdikApp's own account can still run ads with the best reels (with the affiliate's permission).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REEL STRUCTURE ============ -->
+<section>
+  <div class="eyebrow">Inside one reel</div>
   <h2>The 30-second structure</h2>
-  <p>Every format follows the same five beats. The viewer is given a reason to stay at each step.</p>
   <div class="reel">
     <div class="phone" aria-hidden="true">
       <span class="timer">⏱ 0:05</span>
-      <div class="q"><small>DARJAH 3 · MATEMATIK</small>Ali ada 48 guli. Dia beri ¼ kepada adik. Berapa tinggal?<div class="opts"><span>12</span><span class="ok">36</span><span>24</span><span>44</span></div></div>
-      <div class="cta">Main level 2 percuma<small>code AINA10 · link in bio</small></div>
+      <div class="q"><small>PECAHAN KUIH · TAHUN 2</small>Mak potong 8 kuih lapis. Adik makan ¼. Berapa keping adik makan?<div class="opts"><span>4</span><span class="ok">2</span><span>6</span><span>1</span></div></div>
+      <div class="cta">Main level ni percuma<small>link in bio · kod AINA</small></div>
     </div>
     <ol class="beats">
-      <li><span class="t">0:00–0:03</span><div><h3>Hook</h3><p>A challenge to the adult watching: "90% of parents get this Darjah 3 question wrong." Big text, the kid's face or a buzzer sound.</p></div></li>
-      <li><span class="t">0:03–0:08</span><div><h3>The question</h3><p>Question card on screen with 4 answers and a visible countdown. Voice: "Pause and answer. Comment your answer."</p></div></li>
-      <li><span class="t">0:08–0:18</span><div><h3>Gameplay</h3><p>Screen recording of the kid actually playing: points popping, combo, level-up animation. This shows "learning = game" without saying it.</p></div></li>
-      <li><span class="t">0:18–0:24</span><div><h3>Reveal + reaction</h3><p>Correct answer flashes, the kid celebrates, a stars/badge earned screen. Add a one-line "trick" so the reel teaches something.</p></div></li>
-      <li><span class="t">0:24–0:30</span><div><h3>Call to action</h3><p>"Level 2 is harder. Main free, link in bio, code AINA10." The code stays on screen for at least 3 seconds.</p></div></li>
+      <li><span class="t">0:00–0:03</span><div><h3>Hook</h3><p>"Anak Tahun 2 jawab ni dalam 5 saat. You boleh?" or "RM47 setahun, 4 anak, tiada iklan. Ini apa anak I main."</p></div></li>
+      <li><span class="t">0:03–0:08</span><div><h3>The question</h3><p>Question card from the real level, 4 answers, countdown. "Pause. Comment jawapan."</p></div></li>
+      <li><span class="t">0:08–0:18</span><div><h3>Real gameplay</h3><p>Their kid playing: stars, guli, buying a tree or a goat for their kampung.</p></div></li>
+      <li><span class="t">0:18–0:24</span><div><h3>Reveal</h3><p>Answer + the kid's reaction. Optional: a 2-second peek at the parent dashboard showing a topic mastered.</p></div></li>
+      <li><span class="t">0:24–0:30</span><div><h3>Facts-only CTA</h3><p>"Cuba level percuma, link in bio. RM47 setahun, refund 7 hari." Prices and the refund promise only. No claims about grades.</p></div></li>
     </ol>
   </div>
 </section>
 
 <!-- ============ FORMATS ============ -->
 <section>
-  <div class="eyebrow">6 formats to rotate</div>
-  <h2>Reel formats</h2>
-  <p>Rotating formats keeps the account interesting. The quiz-and-reveal core stays the same, so viewers always get to play.</p>
+  <div class="eyebrow">Formats that fit the model</div>
+  <h2>6 reels a buyer-affiliate can film</h2>
   <div class="formats">
-    <div class="fmt"><div class="hook">"Boleh you lawan budak Darjah 2?"</div><dl><dt>Who</dt><dd>Parent or affiliate vs the game timer</dd><dt>Why</dt><dd>Adults hate losing to a 8-year-old. Very high comments.</dd></dl></div>
-    <div class="fmt"><div class="hook">Parent vs kid PK</div><dl><dt>Who</dt><dd>Split screen: mum and kid answer the same 3 questions</dd><dt>Why</dt><dd>Family drama + a scoreboard. Kid winning is the best ending.</dd></dl></div>
-    <div class="fmt"><div class="hook">"Soalan Hari Ini" daily quiz</div><dl><dt>Who</dt><dd>Any affiliate, same series every day</dd><dt>Why</dt><dd>A series brings followers back daily. Answer is revealed in the next day's reel.</dd></dl></div>
-    <div class="fmt"><div class="hook">Screen time → learning time</div><dl><dt>Who</dt><dd>Parent, before/after style</dd><dt>Why</dt><dd>"He used to play games 3 hours. Now he still plays, but look what he's learning." Speaks to parent guilt.</dd></dl></div>
-    <div class="fmt"><div class="hook">Level-up reaction</div><dl><dt>Who</dt><dd>Kid's hands + voice only (no face needed)</dd><dt>Why</dt><dd>The celebration is real emotion. Easiest format for shy affiliates.</dd></dl></div>
-    <div class="fmt"><div class="hook">Teacher's 1-minute trick</div><dl><dt>Who</dt><dd>Tuition teacher affiliates</dd><dt>Why</dt><dd>Teaches a fast method, then "practise it as a game here". Builds trust and authority.</dd></dl></div>
-  </div>
-</section>
-
-<!-- ============ SCRIPT ============ -->
-<section>
-  <div class="eyebrow">Sample script · format 1</div>
-  <h2>"Boleh you lawan budak Darjah 3?"</h2>
-  <div class="script">
-    <table>
-      <thead><tr><th>Time</th><th>On screen</th><th>Voice / sound</th></tr></thead>
-      <tbody>
-        <tr><td>0:00</td><td>Text: "Budak Darjah 3 jawab dalam 5 saat. You?"</td><td>Trending sound, buzzer</td></tr>
-        <tr><td>0:03</td><td>Question card: 48 guli, beri ¼ kepada adik. Options 12 / 36 / 24 / 44. Countdown 5…1</td><td>"Pause. Jawab dalam comment."</td></tr>
-        <tr><td>0:08</td><td>Screen recording: kid taps 36, coins burst, combo ×3</td><td>Game sound effects</td></tr>
-        <tr><td>0:18</td><td>"36 ✅" big. Small text: "¼ of 48 = 12, so 48 − 12 = 36"</td><td>Kid: "Senang je!"</td></tr>
-        <tr><td>0:24</td><td>"Level 2 lagi susah 😈 Main FREE · code AINA10 · link in bio"</td><td>"Anak you boleh? Comment CERDIK, I send link."</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<!-- ============ WEEK ============ -->
-<section>
-  <div class="eyebrow">Posting rhythm</div>
-  <h2>A week for one affiliate</h2>
-  <div class="week">
-    <div class="day"><b>MON</b><span>Daily quiz (new kit)</span></div>
-    <div class="day"><b>TUE</b><span>Parent vs kid PK</span></div>
-    <div class="day"><b>WED</b><span>Daily quiz</span></div>
-    <div class="day"><b>THU</b><span>Teacher's trick</span></div>
-    <div class="day"><b>FRI</b><span>Level-up reaction</span></div>
-    <div class="day"><b>SAT</b><span>"Lawan budak" challenge</span></div>
-    <div class="day"><b>SUN</b><span>Screen time story + weekly result</span></div>
-  </div>
-</section>
-
-<!-- ============ COMMISSION ============ -->
-<section>
-  <div class="eyebrow">Affiliate earnings · example to adapt</div>
-  <h2>Tiers that make affiliates post more</h2>
-  <p>These numbers are placeholders <span class="tag-a">assumption</span>. Set them from Cerdik's real price and margin.</p>
-  <div class="tiers">
-    <div class="tier"><span class="lvl">Pelajar</span><span class="req">0–9 paid sign-ups / month</span><span class="pay">20% of first payment</span></div>
-    <div class="tier"><span class="lvl">Cikgu</span><span class="req">10–29 / month</span><span class="pay">25% first payment + 10% renewals for 6 months</span></div>
-    <div class="tier"><span class="lvl">Guru Besar</span><span class="req">30+ / month</span><span class="pay">30% first payment + 10% renewals for 12 months</span></div>
-    <div class="tier"><span class="lvl">Monthly bonus</span><span class="req">Top 3 on the leaderboard</span><span class="pay">Cash bonus + their reel used in a paid ad</span></div>
+    <div class="fmt"><div class="hook">"Boleh you lawan budak Tahun 2?"</div><dl><dt>Shows</dt><dd>A real question from a level, with a countdown</dd><dt>Sells</dt><dd>Comments push reach. "Play free" is an easy next step.</dd></dl></div>
+    <div class="fmt"><div class="hook">"RM47 untuk 4 anak, ni yang dapat"</div><dl><dt>Shows</dt><dd>A fast scroll through all 12 games and the kids' profiles</dd><dt>Sells</dt><dd>Price per child and per month (under RM4) is the main reason parents buy.</dd></dl></div>
+    <div class="fmt"><div class="hook">Kampung anak I dah besar</div><dl><dt>Shows</dt><dd>The kid's village growing week by week from guli earned</dd><dt>Sells</dt><dd>A series that shows the kid keeps coming back.</dd></dl></div>
+    <div class="fmt"><div class="hook">Batu seremban zaman mak vs zaman anak</div><dl><dt>Shows</dt><dd>Parent plays real stones, kid plays the game version</dd><dt>Sells</dt><dd>Nostalgia for parents and grandparents, and very local.</dd></dl></div>
+    <div class="fmt"><div class="hook">"Tiada iklan, boleh offline, telefon murah pun jalan"</div><dl><dt>Shows</dt><dd>Airplane mode on, an old phone, the game still running</dd><dt>Sells</dt><dd>Answers the worries B40 and rural parents have.</dd></dl></div>
+    <div class="fmt"><div class="hook">Apa I nampak dalam dashboard</div><dl><dt>Shows</dt><dd>Parent dashboard: which topics are strong or weak</dd><dt>Sells</dt><dd>Gives the parent something to see. Show it, don't promise exam results.</dd></dl></div>
   </div>
 </section>
 
 <!-- ============ RULES ============ -->
 <section>
-  <div class="eyebrow">Rules for every affiliate</div>
-  <h2>Keep it safe and believable</h2>
+  <div class="eyebrow">From the affiliate terms</div>
+  <h2>What every reel must follow</h2>
   <ol class="rules">
-    <li>Only film children with their parent's written permission. No school uniform with the school name, no full name, no location.</li>
-    <li>Mark paid posts: use TikTok's "content disclosure" toggle / IG "Paid partnership", or write #ad or #affiliate.</li>
-    <li>No promises like "guaranteed A in UPSR/exams". Show real gameplay and real reactions only.</li>
-    <li>Use only questions from the HQ kit, so every answer shown is correct.</li>
-    <li>Use the platform's licensed sounds; don't use copyrighted cartoon characters or music outside the app's library.</li>
+    <li>Tell the truth about the product. Never promise income ("easy RM3,000 a month") or learning results ("guaranteed A").</li>
+    <li>No paid ads that use the name "CerdikApp". Affiliates post organically only.</li>
+    <li>No spam and no adding people to WhatsApp groups without permission. Comment-to-DM is fine because the person asked.</li>
+    <li>Don't ask buyers for personal data. Affiliates only see masked names.</li>
+    <li>Recruiting other affiliates earns nothing, so reels should sell the product, not "the opportunity".</li>
+    <li>Mark posts as paid partnership / #affiliate, and only film your own children.</li>
+  </ol>
+</section>
+
+<!-- ============ OPEN QUESTIONS ============ -->
+<section>
+  <div class="eyebrow">Not answered on the site</div>
+  <h2>Questions to settle before launching reels</h2>
+  <ol class="qs">
+    <li><b>Renewals:</b> when a family renews next year, does the original affiliate get commission again? The terms only say "every paid sale through your link or code".</li>
+    <li><b>Attribution window:</b> how long does a link click stay attached to the affiliate if the parent plays free levels first and pays days later?</li>
+    <li><b>Can a link go to a game?</b> Can an affiliate link open a specific game (e.g. /play/pecahan) instead of the home page?</li>
+    <li><b>A reason to use the code:</b> buyers get nothing for typing a referral code at checkout. A small extra (e.g. bonus guli) would make people type it.</li>
+    <li><b>Margin on the pack:</b> RM17 is left per affiliate pack, before CHIP fees and refunds. Check this still covers costs as volume grows.</li>
   </ol>
 </section>
 
