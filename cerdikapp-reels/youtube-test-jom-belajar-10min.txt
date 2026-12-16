@@ -1,19 +1,50 @@
-TITLE: Jom Belajar Sambil Main! Kira, Tambah, Darab, Duit, English, Bentuk & Sains | Video Belajar Kanak-kanak (BM)
+=== EPISODE 1 — UPLOAD TEXT (Jom Pandai! channel) ===
 
-DESCRIPTION:
-Belajar sambil main bersama Kak Cerdik! 35 soalan kuiz, kumpul bintang sampai habis.
-Untuk kanak-kanak 4-8 tahun. Lakonan, watak AI.
+TITLE (Malay, 93 chars):
+Belajar Mengira, Tambah & Tolak, Duit Malaysia & English | 35 Kuiz Kanak-Kanak | Jom Pandai!
 
-CHAPTERS:
+Alternative titles to A/B test (YouTube Studio "Test & compare"):
+- Kuiz Kanak-Kanak 10 Minit: Nombor, Duit, English & Bentuk | Belajar Sambil Main
+- Belajar Nombor 1-10, Tambah, Darab & Duit Malaysia untuk Kanak-Kanak Prasekolah
+
+TITLE (English translation, add under Languages > English):
+Counting, Adding, Malaysian Money & English Quiz for Kids (in Malay) | Jom Pandai!
+
+THUMBNAIL: thumbnail-ep1-a-jom-kira-kuiz.png (test against thumbnail-ep1-b-belajar-sambil-main.png)
+
+DESCRIPTION (Malay):
+Jom belajar sambil main! 35 soalan kuiz untuk kanak-kanak 4 hingga 8 tahun: kira nombor, tambah, tolak, darab, duit Malaysia, English, bentuk dan sains. Jawab sebelum masa tamat dan kumpul semua bintang! ⭐
+
+Dalam video ini:
 0:00 Mula
-0:22 Bab 1: Jom Kira!
+0:22 Bab 1: Jom Kira! (nombor 1-10)
 1:41 Bab 2: Tambah & Tolak
 2:55 Bab 3: Lompat Kiraan & Darab
-4:32 Bab 4: Duit Malaysia
+4:32 Bab 4: Duit Malaysia (syiling & duit kertas)
 5:52 Bab 5: English Words
 7:05 Bab 6: Bentuk
-8:03 Bab 7: Terapung atau Tenggelam?
+8:03 Bab 7: Terapung atau Tenggelam? (sains)
 9:13 Bab 8: Cabaran Juara!
 10:04 Awak Juara!
 
-Mak ayah: cerdikapp.com (ada level percuma)
+Tip untuk mak ayah: tonton bersama anak, tekan pause semasa kiraan detik dan biar anak jawab dengan kuat.
+
+Video baharu setiap minggu. Subscribe dan tekan loceng 🔔
+
+Sesetengah watak dalam video ini ialah lakonan menggunakan watak AI.
+
+#BelajarSambilMain #KuizKanakKanak #JomPandai
+
+DESCRIPTION (English translation):
+Let's learn while we play! 35 quiz questions for kids aged 4 to 8: counting, adding, subtracting, multiplying, Malaysian money, English words, shapes and science. Answer before time runs out and collect all the stars! ⭐
+(Video is in Malay. Chapters as above.)
+Tip for parents: watch together, pause during the countdown and let your child answer out loud.
+New videos every week. Subscribe and tap the bell 🔔
+Some characters in this video are acted by AI characters.
+
+TAGS:
+belajar mengira, kuiz kanak-kanak, video kanak-kanak, belajar sambil bermain, belajar nombor, nombor 1 hingga 10, tambah dan tolak, belajar darab, duit malaysia, kenal duit, belajar english untuk kanak-kanak, bentuk, terapung atau tenggelam, sains kanak-kanak, prasekolah, tadika, bahasa melayu kanak-kanak, jom pandai
+
+SETTINGS: Made for kids = Yes · Altered/synthetic content = Yes · Category = Education · Language = Malay · Location = Malaysia
+
+NOTE: the current test render still says "Kak Cerdik", shows a CerdikApp sticker and a cerdikapp.com parent card. Re-render as an independent Jom Pandai! episode before uploading to this channel.
