@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;width:2560px;height:1440px;overflow:hidden;font-family:'Baloo 2','Noto Color Emoji',sans-serif}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#fff6c9 0%,#ffe066 45%,#ffc93c 100%)}
+.rays{position:absolute;left:50%;top:50%;width:4000px;height:4000px;margin:-2000px;background:repeating-conic-gradient(rgba(255,255,255,.22) 0 7.5deg,transparent 7.5deg 15deg)}
+.dot{position:absolute;border-radius:50%;background:rgba(255,255,255,.35)}
+.hill{position:absolute;left:-200px;right:-200px;top:905px;height:700px;border-radius:50% 50% 0 0/120px 120px 0 0;background:#2EC4B6}
+.hill2{position:absolute;left:-300px;right:-300px;top:960px;height:700px;border-radius:50% 50% 0 0/160px 160px 0 0;background:#1FA89B}
+.e{position:absolute;font-family:'Noto Color Emoji';line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.owl{position:absolute;left:545px;top:512px;height:425px}
+.title{position:absolute;left:990px;top:530px;font-size:178px;font-weight:800;line-height:1;white-space:nowrap}
+.title span{display:inline-block;-webkit-text-stroke:0;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.12)}
+.sub{position:absolute;left:1000px;top:722px;font-size:50px;font-weight:800;color:#3b2f00;white-space:nowrap}
+.chips{position:absolute;left:995px;top:805px;display:flex;gap:12px}
+.chip{background:#fff;border-radius:999px;padding:6px 20px 2px;font-size:34px;font-weight:800;color:#333;box-shadow:0 6px 14px rgba(0,0,0,.15);white-space:nowrap}
+.new{position:absolute;left:2095px;top:600px;transform:rotate(8deg);background:#E63946;color:#fff;border:8px solid #fff;border-radius:999px;padding:8px 32px 2px;font-size:40px;font-weight:800;box-shadow:0 8px 16px rgba(0,0,0,.2);text-align:center;line-height:1.05}
+</style></head><body>
+<div class="bg"></div><div class="rays"></div>
+<div class="dot" style="left:150px;top:180px;width:260px;height:260px"></div>
+<div class="dot" style="left:2200px;top:120px;width:320px;height:320px"></div>
+<div class="dot" style="left:300px;top:1180px;width:180px;height:180px"></div>
+<div class="hill"></div><div class="hill2"></div>
+<!-- outer decorations (TV / desktop sides) -->
+<div class="e" style="left:110px;top:560px;font-size:170px;transform:rotate(-12deg)">🔢</div>
+<div class="e" style="left:290px;top:820px;font-size:120px;transform:rotate(10deg)">⭐</div>
+<div class="e" style="left:250px;top:330px;font-size:130px;transform:rotate(8deg)">🔤</div>
+<div class="e" style="left:1960px;top:250px;font-size:150px;transform:rotate(12deg)">💰</div>
+<div class="e" style="left:2330px;top:830px;font-size:110px;transform:rotate(-10deg)">🔺</div>
+<div class="e" style="left:2230px;top:330px;font-size:130px;transform:rotate(-8deg)">🐸</div>
+<div class="e" style="left:700px;top:180px;font-size:120px">☁️</div>
+<div class="e" style="left:1650px;top:230px;font-size:140px">☁️</div>
+<div class="e" style="left:1180px;top:140px;font-size:110px;transform:rotate(-8deg)">🎈</div>
+<div class="e" style="left:820px;top:1120px;font-size:120px">🌱</div>
+<div class="e" style="left:1600px;top:1110px;font-size:120px;transform:rotate(8deg)">🏆</div>
+<div class="e" style="left:1220px;top:1180px;font-size:110px">🧮</div>
+<img class="owl" src="owlcut.png">
+<div class="title" id="t"></div>
+<div class="sub">Belajar sambil main! · Learn while playing!</div>
+<div class="chips"><div class="chip">🔢 Nombor</div><div class="chip">💰 Duit</div><div class="chip">🔤 English</div><div class="chip">🔺 Bentuk</div><div class="chip">🌊 Sains</div></div>
+<div class="new">Video baharu<br>setiap minggu!</div>
+<script>
+const cols=['#E63946','#FF7F11','#1982C4','#8AC926','#6A4C93','#FF4FA3','#1FA89B','#E63946','#FF7F11','#1982C4','#8AC926'];
+const s='Jom Pandai!';let h='';[...s].forEach((c,i)=>{h+= c===' '?'<span style="width:50px"></span>':`<span style="color:${cols[i]};-webkit-text-stroke:22px #fff;transform:rotate(${(i%2?3:-3)}deg) translateY(${i%2?6:-6}px)">${c}</span>`});
+document.getElementById('t').innerHTML=h;
+</script></body></html>

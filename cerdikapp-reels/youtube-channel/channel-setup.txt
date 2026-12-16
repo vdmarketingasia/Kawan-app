@@ -52,3 +52,9 @@ Every video is packed with quizzes, countdowns and stars to collect, so kids nev
 New videos every week. Hit Subscribe and the bell 🔔
 
 For parents: watch together with your child and ask questions as the video plays. Some characters in the videos are acted by AI characters.
+
+BANNER:
+- banner-2560x1440.jpg (Studio > Customisation > Branding > Banner image).
+- Name, tagline and subject chips sit inside the 1546x423 area that every device shows (red box in banner-safe-area-guide.png).
+- "Video baharu setiap minggu!" sticker shows on desktop and TV only.
+- owl-mascot-transparent.png: the owl with no background, for thumbnails and posts.
