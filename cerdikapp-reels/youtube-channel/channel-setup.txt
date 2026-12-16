@@ -1,6 +1,12 @@
 CHANNEL NAME: Jom Pandai!
 HANDLE: @JomPandai (check availability; fallbacks @JomPandaiTV, @JomPandaiKids)
 MASCOT: Bijak (the owl). Narrator: Kak Ceria.
+PROFILE PIC: profile-pic-owl-jompandai.png (with name banner) or profile-pic-owl.png (no text)
+
+WATERMARK:
+- YouTube branding watermark: watermark-youtube-300.png (Studio > Customisation > Branding > Video watermark, display: entire video).
+  NOTE: YouTube does not show branding watermarks on videos set as "made for kids".
+- So the logo is also burned into the video itself: watermark-burnin-200.png at 100px, bottom-right, 90% opacity.
 
 DESCRIPTION (About):
 Jom belajar sambil main! 🦉⭐
