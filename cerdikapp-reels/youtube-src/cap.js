@@ -2,9 +2,10 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const { spawn } = require('child_process');
 (async () => {
   const [mode, a, b, c] = process.argv.slice(2); const FPS = 30;
-  const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } });
+  const PORT = !!process.env.PORTRAIT, TLF = process.env.TL || (__dirname + '/timeline.json');
+  const br = await chromium.launch(); const pg = await br.newPage({ viewport: PORT ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 } });
   pg.on('pageerror', e => console.error('PAGEERR', e.message)); pg.on('console', m => { if (m.type() === 'error') console.error('CONSOLE', m.text()); });
-  await pg.goto('file://' + __dirname + '/render.html'); await pg.evaluate(tl => window.init(tl), JSON.parse(fs.readFileSync(__dirname + '/timeline.json')));
+  await pg.goto('file://' + __dirname + '/render.html'); await pg.evaluate(([tl, o]) => window.init(tl, o), [JSON.parse(fs.readFileSync(TLF)), { portrait: PORT }]);
   const grab = async t => { const d = await pg.evaluate(t => { window.renderAt(t); return document.getElementById('c').toDataURL('image/jpeg', 0.9); }, t); return Buffer.from(d.split(',')[1], 'base64'); };
   if (mode === 'stills') {
     fs.mkdirSync(b, { recursive: true });

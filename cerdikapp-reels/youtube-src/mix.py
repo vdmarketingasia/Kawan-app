@@ -1,5 +1,6 @@
-import json, numpy as np, subprocess, wave
-SR = 44100; T = json.load(open("timeline.json")); D = T["dur"]; N = int((D + 0.5) * SR)
+import json, sys, numpy as np, subprocess, wave
+TLF = sys.argv[1] if len(sys.argv) > 1 else "timeline.json"; OUTF = sys.argv[2] if len(sys.argv) > 2 else "mix.wav"; MOFF = float(sys.argv[3]) if len(sys.argv) > 3 else 0
+SR = 44100; T = json.load(open(TLF)); D = T["dur"]; N = int((D + 0.5) * SR)
 def dec(path, ch=1):
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", str(ch), "-ar", str(SR), "-"])
     a = np.frombuffer(raw, np.float32).copy(); return a.reshape(-1, ch) if ch > 1 else a
@@ -32,7 +33,7 @@ for b in T["beats"]:
     if b["type"] == "video" and b["src"] in ("intro", "outro"):
         put(clip, dec(f"media/{b['src']}.mp4") * 1.3, b["t0"])
 # music loop with crossfade
-m = dec("media/music.mp3", 2).mean(axis=1); xf = int(2 * SR); mus = np.zeros(N + len(m), np.float32); pos = 0
+m = dec("media/music.mp3", 2).mean(axis=1); m = np.concatenate([m[int(MOFF * SR):], m[:int(MOFF * SR)]]); xf = int(2 * SR); mus = np.zeros(N + len(m), np.float32); pos = 0
 while pos < N:
     seg = m.copy(); seg[:xf] *= np.linspace(0, 1, xf) if pos else 1; seg[-xf:] *= np.linspace(1, 0, xf)
     mus[pos:pos + len(seg)] += seg; pos += len(seg) - xf
@@ -45,8 +46,8 @@ for b in T["beats"]:
     if b["type"] == "video" and b["src"] in ("intro", "outro"): act[int(b["t0"] * SR):int((b["t0"] + 8) * SR)] = 1.4
 g = 0.30 - 0.17 * np.minimum(act, 1) - 0.06 * (act > 1.2)
 k = int(0.12 * SR); g = np.convolve(g, np.ones(k) / k, "same")
-fade = np.ones(N, np.float32); fl = int(2.5 * SR); fade[-fl:] = np.linspace(1, 0, fl)
+fade = np.ones(N, np.float32); fl = int((2.5 if D > 120 else 0.8) * SR); fade[-fl:] = np.linspace(1, 0, fl)
 out = voice * 0.9 + sfx * 0.7 + clip * 0.9 + mus * g * fade
 out /= max(1.0, np.abs(out).max() / 0.98)
-w = wave.open("mix.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
+w = wave.open(OUTF, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
 print("mix ok", round(len(out) / SR, 1))
