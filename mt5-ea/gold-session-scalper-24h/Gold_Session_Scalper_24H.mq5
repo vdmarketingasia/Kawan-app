@@ -29,6 +29,7 @@
 //|    Asia                   249 trades  +2.0%/yr  worst drop -4.8%  |
 //|    New York               814 trades +20.4%/yr  worst drop -19%   |
 //|    Both together         1063 trades +22.8%/yr  worst drop -19%   |
+//|    Both, position capped at 4.5x equity: +22.7%/yr, drop -17%     |
 //|    London (OFF)           lost money in every version tested      |
 //|  This is NOT a proven winner. Run it on DEMO and compare.         |
 //+------------------------------------------------------------------+
@@ -108,7 +109,7 @@ input group "7. Position size"
 input ENUM_LOT_MODE LotMode        = LOT_RISK_PERCENT;
 input double FixedLot              = 0.01;    // Lot size for every module when LotMode = LOT_FIXED
 input double MaxLot                = 1.00;    // Never trade more than this (at 1.5% risk a $10k account needs up to ~0.3 lot)
-input double MaxLeverage           = 20.0;    // Position value / equity cap
+input double MaxLeverage           = 4.5;     // Position value / equity cap. Your account is 5x: 4.5 leaves margin room
 input bool   SkipIfBelowMinLot     = true;    // Risk mode: skip (true) or trade the minimum lot (false) if size < min lot
 
 input group "8. Cost filters"

@@ -12,6 +12,7 @@ EA file: `Gold_Session_Scalper_24H.mq5` (version 2.10). Symbol: **XAUUSD only**.
 | Max profit **3×** the max loss | `UseFixedRewardRisk = true`, `RewardRiskRatio = 3.0`: take profit = 3 × the stop distance on every trade |
 | Different lot sizes | Lot = 1.5% of equity ÷ stop distance, so a wide stop means a small lot and a tight stop a bigger lot |
 | Buy and sell | Both modules trade both ways |
+| Your account leverage is **5×** | `MaxLeverage = 4.5`: a position is never worth more than 4.5 × equity, so the broker never refuses it for lack of margin |
 | Hold minutes to hours | Asia: 1 to 6 hours. New York: 15 minutes to about 6 hours. Everything is closed the same day |
 
 ---
@@ -154,7 +155,7 @@ The hours stay fixed in UTC all year. Your local clock time doesn't change unles
 | Max risk per trade | `MaxRiskPercentPerTrade` | 1.5% (caps every module) |
 | Take profit rule | `UseFixedRewardRisk` / `RewardRiskRatio` | true / 3.0 (TP = 3 × stop) |
 | Max lot per trade | `MaxLot` | 1.00 |
-| Max leverage | `MaxLeverage` | 20× equity |
+| Max leverage | `MaxLeverage` | 4.5× equity (your account is 5×; 4.5 leaves room for margin) |
 | Too small for min lot | `SkipIfBelowMinLot` | skip the trade |
 | Max spread | `MaxSpreadUSD` | $0.50 |
 | Stop must be ≥ 3 × spread | `MinStopToSpread` | 3.0 |
@@ -170,7 +171,9 @@ The losing-streak pause, daily loss limit, max open trades and news filter are *
 
 **Broker time.** `GMTMode = GMT_AUTO` reads your broker's offset live. In the Strategy Tester it uses `ServerGMTOffsetWinter` (usually 2) and `ServerUsesUSDST` (usually true). Check the panel: it shows "UTC now" and the offset. If the UTC time there is wrong, every session will be at the wrong hour.
 
-**Lot size example.** $10,000 demo account, risk 1.5% = $150. Asia: if ATR(H1) is $8, the stop is $24 per ounce, so 150 / (24 × 100 oz) = 0.06 lot, and the take profit is $72 away. New York: if ATR(M15) is $3, the stop is $7.50, so 150 / (7.5 × 100) = 0.2 lot, take profit $22.50 away. So the lot changes every trade but the loss at the stop is always about $150 and the win at the target about $450. On a $1,000 account the lot can fall below the 0.01 minimum, and those trades are skipped.
+**Lot size example.** $10,000 demo account, risk 1.5% = $150. Asia: if ATR(H1) is $8, the stop is $24 per ounce, so 150 / (24 × 100 oz) = 0.06 lot, and the take profit is $72 away. New York: if ATR(M15) is $5, the stop is $12.50, so 150 / (12.5 × 100) = 0.12 lot, take profit $37.50 away. So the lot changes every trade but the loss at the stop is about $150 and the win at the target about $450.
+
+**Leverage (your account is 5×).** With gold near $3,900, 1 lot = 100 oz ≈ $390,000. At 4.5× a $10,000 account can hold at most $45,000 of gold, about **0.11 lot**. A 0.5% move at full 5× is 2.5% of the account, as you said. Turned around: for a 1.5% loss the stop must be at least 0.33% of the price (about **$13** at $3,900). New York's stop is tighter than that on about 13% of trades. On those the EA uses the 4.5× lot, so the loss at the stop is a bit under 1.5%. Asia's stops are wider (median 0.9% of price) and never hit the cap. On a $1,000 account the lot can fall below the 0.01 minimum, and those trades are skipped.
 
 ---
 
@@ -183,6 +186,7 @@ Data: 1-minute gold bars from Jan 2021 to Nov 13, 2026, about 2 million bars. Co
 | **Both modules** | **1,063** (≈3.5/week) | 48.8% | **+22.8%** | **−18.9%** |
 | Same with a $0.30 spread | 1,062 | 47.9% | +18.3% | −22.0% |
 | Same with $0.15 spread and no commission | 1,063 | | +25.0% | −17.3% |
+| **Default, position capped at 4.5× equity** | 1,063 | | **+22.7%** | **−17.1%** |
 
 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026* |
 |---|---|---|---|---|---|
