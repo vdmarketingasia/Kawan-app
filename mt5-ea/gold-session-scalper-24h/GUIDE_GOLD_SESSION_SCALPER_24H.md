@@ -1,0 +1,309 @@
+# Gold Session Scalper 24H: full rules, settings and tweak guide
+
+EA file: `Gold_Session_Scalper_24H.mq5` (version 2.00). Symbol: **XAUUSD only**. Chart timeframe: any; the EA reads M15 and H1 by itself.
+
+> **Demo first.** The EA refuses to run on a real account unless you set `AllowRealAccount = true`. Run it on demo for at least 2–3 months before thinking about real money.
+
+---
+
+## 1. The idea in one paragraph
+
+Gold behaves differently in each trading session, so the EA runs **one strategy per session**:
+
+- **Asia (quiet):** gold tends to drift back toward where the session opened, so the EA **fades** big moves away from the 01:00 UTC price.
+- **London:** the first two hours often make a strong move. The EA can buy the **pullback** of that move. This module is in the EA but **switched off**, because it lost money in every test.
+- **New York:** the US open brings trend days. The EA **follows the trend** and buys a pullback to the 20 EMA in an uptrend, or sells one in a downtrend.
+
+Every trade has a stop loss and take profit from the start, and every trade is closed the same day. **Nothing is held overnight.**
+
+---
+
+## 2. Daily timeline
+
+| UTC | UTC+8 (MY/SG) | What the EA does |
+|---|---|---|
+| 01:00 | 09:00 | **ASIA** sets its reference price (open of the 01:00 M15 bar) |
+| 01:00–06:00 | 09:00–14:00 | **ASIA** checks each closed M15 bar for a stretch; max 1 trade |
+| 07:00 | 15:00 | **ASIA** closes any open trade |
+| 07:00–09:00 | 15:00–17:00 | **LONDON** (off) measures the opening move |
+| 09:00 | 17:00 | **LONDON** (off) places its limit order |
+| 13:00 | 21:00 | **LONDON** (off) deletes an unfilled order |
+| 14:00–17:00 | 22:00–01:00 | **NEW YORK** checks each closed M15 bar for a trend pullback; max 1 trade |
+| 16:00 | 00:00 | **LONDON** (off) closes any open trade |
+| 20:45 | 04:45 | **NEW YORK** closes any open trade |
+| 20:45–01:00 | 04:45–09:00 | **No trading.** Daily rollover has the widest spreads |
+
+The hours stay fixed in UTC all year. Your local clock time doesn't change unless your country uses daylight saving time.
+
+---
+
+## 3. MODULE 1: ASIA stretch fade (ON, 1% risk)
+
+**Rules, step by step**
+1. **Reference price** = the **open** of the M15 bar that starts at **01:00 UTC**.
+2. **Yardstick** = **ATR(24) on H1** (Wilder's average true range), from H1 bars that have already closed.
+3. At the close of every M15 bar that **starts between 01:00 and 05:45 UTC**:
+   - close **below** reference − **2.0 × ATR** → **BUY** at market;
+   - close **above** reference + **2.0 × ATR** → **SELL** at market.
+4. Only the **first** signal of the day counts. If a filter skips it, there is no second chance that day. That's how the backtest works too.
+5. **Stop loss** = 3.0 × ATR from entry. **Take profit** = 3.0 × ATR from entry.
+6. **Time exit:** anything still open at **07:00 UTC** is closed. 92% of trades end this way.
+
+**Settings**
+
+| Input | Default | Meaning |
+|---|---|---|
+| `AsiaEnabled` | true | Module on/off |
+| `AsiaRiskPercent` | 1.0 | % of equity lost if the stop is hit |
+| `AsiaStartHour` | 1 | Hour (UTC) of the reference bar |
+| `AsiaLastEntryHour` | 6 | No new signals from bars starting at/after this hour |
+| `AsiaExitHour` | 7 | Close time (UTC) |
+| `AsiaATRPeriodH1` | 24 | ATR length on H1 |
+| `AsiaStretchATR` | **2.0** | How far price must stretch (× ATR) to trade. The earlier EA used 1.5; 2.0 tested better in both periods |
+| `AsiaStopATR` | 3.0 | Stop distance (× ATR) |
+| `AsiaTargetATR` | 3.0 | Target distance (× ATR); 0 = no target, time exit only |
+| `AsiaTargetAtReference` | false | Use the reference price as the target instead (tested worse) |
+
+**Backtest (1% risk):** 249 trades in 6 years (about 1 every 6 trading days), 51.8% winners, **+1.6% a year**, worst drop −3.3%.
+
+| 2021 | 2022 | 2023 | 2024 | 2025 | 2026* |
+|---|---|---|---|---|---|
+| +3.5% | −0.7% | +1.5% | +0.8% | +3.9% | +0.1% |
+
+---
+
+## 4. MODULE 2: LONDON Fibonacci pullback (OFF)
+
+**Rules, step by step**
+1. Measure the **high and low from 07:00 to 09:00 UTC** (M15 bars 07:00 … 08:45).
+2. At 09:00, the move must be bigger than **4.0 × ATR(20) on M15**. If not, there's no trade that day.
+3. **Direction:** up if the 08:45 bar closed above the 07:00 open, down if below.
+4. Place a **limit order** at the **61.8% retracement** of the move: a buy limit in an up move, a sell limit in a down move.
+5. **Stop** at the **100% retracement** (the start of the move). **Target** = 1.0 × the stop distance.
+6. If price is already past the level at 09:00, it enters at market, the same as the backtest.
+7. An unfilled order is deleted at **13:00 UTC**. An open trade is closed at **16:00 UTC**.
+
+| Input | Default | Meaning |
+|---|---|---|
+| `LonEnabled` | **false** | Off because every tested version lost money |
+| `LonRiskPercent` | 0.25 | Risk if you switch it on |
+| `LonImpulseStartHour` / `LonImpulseEndHour` | 7 / 9 | Window that defines the move |
+| `LonATRPeriodM15` | 20 | ATR length on M15 |
+| `LonImpulseATR` | 4.0 | Minimum move size (× ATR) |
+| `LonFibLevel` | 0.618 | Entry retracement |
+| `LonStopFib` | 1.0 | Stop retracement (must be bigger than `LonFibLevel`) |
+| `LonTargetR` | 1.0 | Target in multiples of the stop distance |
+| `LonOrderUntilHour` | 13 | Delete the unfilled order at this hour |
+| `LonExitHour` | 16 | Close time |
+
+**Backtest (1% risk):** 158 trades, 50.0% winners, **−1.2% a year**, worst drop −13%. It lost money in both 2021–2023 and 2024–2026 in all 13 versions tested (section 9).
+
+---
+
+## 5. MODULE 3: NEW YORK EMA trend pullback (ON, 0.25% risk, experimental)
+
+**Rules, step by step (M15 bars, checked at each bar close)**
+1. **Trend on M15:** EMA 20 above EMA 50 for an uptrend, below it for a downtrend.
+2. **Trend on H1:** the last closed H1 bar is above EMA 50, and EMA 50 is higher than it was 3 bars ago. Mirror rule for a downtrend. Both timeframes must agree.
+3. **Pullback signal (uptrend):** the previous M15 bar's low touched or went below EMA 20, and the bar that just closed is **bullish** (close > open) and **closes above** EMA 20 → **BUY** at market. Mirror rule for sells.
+4. Only M15 bars that **start between 14:00 and 16:45 UTC** count. Max **1 signal a day**.
+5. **Stop** = 2.5 × ATR(14) on M15. **Target** = 2 × the stop distance (2R).
+6. **Time exit** at **20:45 UTC**. 55% of trades end this way.
+
+| Input | Default | Meaning |
+|---|---|---|
+| `NYEnabled` | true | Module on/off |
+| `NYRiskPercent` | **0.25** | Kept small: this module made most of its profit in the 2024–2026 gold rally |
+| `NYStartHour` / `NYEndHour` | 14 / 17 | Entry window (UTC) |
+| `NYExitHour` / `NYExitMinute` | 20 / 45 | Close time |
+| `NYFastEMA` / `NYSlowEMA` | 20 / 50 | M15 trend and pullback EMAs |
+| `NYTrendEMAH1` | 50 | H1 trend EMA |
+| `NYUseH1Trend` | true | Require H1 agreement |
+| `NYATRPeriodM15` | 14 | ATR length on M15 |
+| `NYStopATR` | 2.5 | Stop distance (× ATR) |
+| `NYTargetR` | 2.0 | Target in multiples of the stop |
+| `NYMaxTradesPerDay` | 1 | Signals allowed per day |
+
+**Backtest (0.25% risk):** 816 trades, 48.4% winners, **+2.4% a year**, worst drop −5.0%.
+
+| 2021 | 2022 | 2023 | 2024 | 2025 | 2026* |
+|---|---|---|---|---|---|
+| +0.4% | +3.9% | −2.4% | +4.5% | +4.7% | +3.1% |
+
+**Be careful with this one.** I chose the 14:00–17:00 window after looking at all 6 years, so the backtest flatters it. The 12:00–17:00 window, which is almost the same idea, lost 8% a year in 2021–2023. Treat this module as something to prove on demo.
+
+---
+
+## 6. Rules for the whole EA
+
+| Rule | Input | Default |
+|---|---|---|
+| Demo only | `AllowRealAccount` | false |
+| Magic numbers | `MagicBase` | 26121700 (+1 Asia, +2 London, +3 New York) |
+| Lot size mode | `LotMode` | risk % (or `LOT_FIXED` with `FixedLot` 0.01) |
+| Max lot per trade | `MaxLot` | 0.10 |
+| Max leverage | `MaxLeverage` | 20× equity |
+| Too small for min lot | `SkipIfBelowMinLot` | skip the trade |
+| Max spread | `MaxSpreadUSD` | $0.50 |
+| Stop must be ≥ 3 × spread | `MinStopToSpread` | 3.0 |
+| Pause after losses in a row | `PauseAfterLosses` / `PauseDays` | 5 losses → 2 days off |
+| Daily loss limit | `MaxDailyLossPercent` | 3% → no new trades that day, London order deleted |
+| Max open trades together | `MaxOpenPositions` | 2 |
+| News filter | `UseNewsFilter`, `NewsCurrencies`, `NewsMinutesBefore/After` | on, USD + CNY, 30 min before and after |
+| Close before news | `CloseBeforeNews` | off |
+| Trading days | `TradeMonday` … `TradeFriday` | all on |
+| Safety close | built in | any trade older than 20 hours is closed |
+
+The losing-streak pause, daily loss limit, max open trades and news filter are **your safety rules**. They are **not** in the backtest, so on demo they can skip a few trades the backtest took.
+
+**Broker time.** `GMTMode = GMT_AUTO` reads your broker's offset live. In the Strategy Tester it uses `ServerGMTOffsetWinter` (usually 2) and `ServerUsesUSDST` (usually true). Check the panel: it shows "UTC now" and the offset. If the UTC time there is wrong, every session will be at the wrong hour.
+
+**Lot size example.** $10,000 demo account, Asia risk 1% = $100. If ATR(H1) is $8, the stop is $24 per ounce, so 100 / (24 × 100 oz) = 0.04 lot. For New York at 0.25% risk the same account trades about 0.01–0.02 lot. On a $1,000 account, risk mode is often below the 0.01 minimum, so trades are skipped. Use `LotMode = LOT_FIXED` and `FixedLot = 0.01` in that case.
+
+---
+
+## 7. Backtest of the defaults (Asia 1% + New York 0.25%)
+
+Data: 1-minute gold bars from Jan 2021 to Nov 13, 2026, about 2 million bars. Costs: **$0.15 spread + $7/lot commission + $0.03 slippage**. Each trade enters on the minute after its signal, and the stop is checked before the target. The full trade list is in `gss24_backtest_trades.csv`.
+
+| | Trades | Win % | Per year | Worst drop |
+|---|---|---|---|---|
+| **Both modules** | **1,065** (≈3.5/week) | 49.2% | **+4.0%** | **−4.8%** |
+| Same with a $0.30 spread | 1,065 | 48.4% | +3.2% | −5.6% |
+
+| 2021 | 2022 | 2023 | 2024 | 2025 | 2026* |
+|---|---|---|---|---|---|
+| +3.9% | +3.2% | −0.9% | +5.3% | +8.8% | +3.2% |
+
+\* 2026 runs to Nov 13.
+
+**What to expect, honestly:**
+- +4% a year is **small**. Simply holding gold did −4%, −0.4%, +13%, +27%, +65% and −10% in those years.
+- The real result will be **lower** than the backtest: settings were chosen on the same data, and real fills, requotes and news spikes cost more.
+- It loses about half its trades. 5–8 losses in a row will happen.
+- More risk per trade means bigger swings, not a better strategy. New York at 1% risk made +9.3% a year but with a −19% drop and −9.7% in 2023.
+
+---
+
+## 8. Install and connect to your MT5 demo
+
+1. In MT5: **File → Open Data Folder → MQL5 → Experts**. Copy `Gold_Session_Scalper_24H.mq5` there.
+2. Open **MetaEditor** (F4), open the file and press **F7 (Compile)**. It should say **0 errors**. If not, send me a screenshot.
+3. In MT5, log in to your **demo** account. Open an **XAUUSD** chart (any timeframe; M15 is easiest to watch).
+4. **Tools → Options → Expert Advisors:** tick **Allow algorithmic trading**. To use the news filter, also make sure the economic calendar is on (Tools → Options → Community/Calendar, depending on version).
+5. Drag the EA from **Navigator → Expert Advisors** onto the chart. In **Common**, tick *Allow Algo Trading*. In **Inputs**, keep the defaults the first time.
+6. Turn the **Algo Trading** button in the toolbar green. The panel appears top-left and should say **DEMO**.
+7. **Leave MT5 running from 09:00 to 05:00 (UTC+8)**, or use a VPS. Asia trades 09:00–15:00 and New York 22:00–04:45 (UTC+8).
+
+**Optional Strategy Tester check:** View → Strategy Tester, choose the EA, XAUUSD, M15, *Every tick based on real ticks*, dates 2024.01.01–2026.11.13, deposit 10000. Run it and send me the **Backtest** and **Graph** tabs. I'll compare the trades with `gss24_backtest_trades.csv` (times there are UTC).
+
+---
+
+## 9. Tweak results: what each change did
+
+Each row changes **one** setting and keeps the others at default. "Both periods up?" asks whether it made money in 2021–2023 **and** 2024–2026. That's the minimum bar for keeping a change. Costs: $0.15 spread + commission + slippage.
+
+### ASIA (1% risk)
+
+| Setting | Trades | Win % | 2021–23 %/yr | 2024–26 %/yr | Worst drop | Both periods up? |
+|---|---|---|---|---|---|---|
+| **DEFAULT (stretch 2.0)** | 249 | 51.8 | +1.4 | +1.7 | -3.3% | yes |
+| AsiaStretchATR 1.5 (old EA) | 528 | 53.0 | +2.2 | -0.9 | -6.4% | no |
+| AsiaStretchATR 1.75 | 367 | 51.0 | +1.1 | +0.2 | -4.5% | yes |
+| AsiaStretchATR 2.25 | 175 | 53.7 | +1.3 | +0.3 | -2.8% | yes |
+| AsiaStretchATR 2.5 | 117 | 54.7 | +0.7 | +0.2 | -3.3% | yes |
+| AsiaStopATR 2.0 (target same) | 249 | 51.8 | +2.2 | +1.1 | -5.6% | yes |
+| AsiaStopATR 4.0 (target same) | 249 | 52.2 | +1.0 | +1.9 | -2.4% | yes |
+| AsiaTargetATR 0 (time exit only) | 249 | 51.8 | +1.1 | +1.5 | -3.3% | yes |
+| AsiaTargetATR 1.5 | 249 | 51.8 | +1.1 | +0.6 | -3.4% | yes |
+| AsiaExitHour 6 | 248 | 51.6 | +1.8 | +1.7 | -4.5% | yes |
+| AsiaExitHour 8 | 249 | 55.4 | +1.3 | +1.9 | -3.0% | yes |
+| AsiaExitHour 9 | 249 | 55.8 | +1.8 | +2.6 | -3.5% | yes |
+| AsiaLastEntryHour 4 | 140 | 57.9 | +1.8 | +1.6 | -5.0% | yes |
+| AsiaLastEntryHour 5 | 181 | 52.5 | +1.7 | +1.2 | -4.4% | yes |
+| AsiaStartHour 0 | 291 | 52.6 | +1.2 | -0.3 | -7.3% | no |
+| AsiaATRPeriodH1 14 | 257 | 49.0 | +1.2 | -0.5 | -4.2% | no |
+| AsiaATRPeriodH1 48 | 248 | 53.6 | +1.5 | +2.6 | -3.2% | yes |
+| skip Monday | 188 | 53.2 | +0.8 | +2.0 | -3.4% | yes |
+| skip Tuesday | 195 | 51.3 | +1.4 | +1.1 | -2.9% | yes |
+| skip Wednesday | 199 | 51.8 | +0.9 | +1.7 | -3.2% | yes |
+| skip Thursday | 204 | 50.0 | +1.1 | +1.0 | -2.9% | yes |
+| skip Friday | 210 | 52.9 | +1.5 | +0.9 | -3.7% | yes |
+
+Most changes stay positive, which is a good sign the edge isn't one lucky number. It's small, though. Candidates worth a demo test: `AsiaExitHour 9` and `AsiaATRPeriodH1 48`.
+
+### NEW YORK (shown at **1% risk** so the differences are visible; the EA default is 0.25%)
+
+| Setting | Trades | Win % | 2021–23 %/yr | 2024–26 %/yr | Worst drop | Both periods up? |
+|---|---|---|---|---|---|---|
+| **DEFAULT (14–17, stop 2.5, 2R)** | 816 | 48.4 | +1.9 | +17.6 | -19.2% | yes |
+| NYStopATR 1.5 | 818 | 43.2 | -0.3 | +23.8 | -27.2% | no |
+| NYStopATR 2.0 | 816 | 46.7 | +5.5 | +19.5 | -14.2% | yes |
+| NYStopATR 3.0 | 815 | 50.4 | +4.7 | +21.5 | -15.2% | yes |
+| NYTargetR 1.0 | 817 | 53.7 | -0.4 | +17.0 | -15.2% | no |
+| NYTargetR 1.5 | 817 | 49.6 | +0.5 | +16.9 | -19.4% | yes |
+| NYTargetR 3.0 | 814 | 47.9 | +8.3 | +19.6 | -13.1% | yes |
+| NY hours 12–17 | 1100 | 42.6 | -8.1 | +19.2 | -42.2% | no |
+| NY hours 13–17 | 1023 | 43.0 | -10.3 | +17.5 | -38.8% | no |
+| NY hours 14–16 | 709 | 48.7 | +2.1 | +17.8 | -17.1% | yes |
+| NY hours 14–18 | 891 | 48.3 | +3.6 | +15.5 | -16.9% | yes |
+| NY hours 15–17 | 593 | 47.4 | -4.7 | +2.5 | -24.0% | no |
+| NYMaxTradesPerDay 2 | 845 | 47.8 | -0.7 | +17.6 | -23.7% | no |
+| NYUseH1Trend false | 1026 | 47.6 | +1.5 | +17.0 | -26.1% | yes |
+| NY exit 19:00 | 818 | 48.9 | +0.8 | +13.1 | -18.2% | yes |
+| NY exit 17:00 | 814 | 49.6 | +2.8 | +14.1 | -11.5% | yes |
+
+Starting at 12:00 or 13:00 UTC turns 2021–2023 into big losses, so the **14:00 start matters**. That's right after the US stock market opens, at 13:30 UTC in summer and 14:30 UTC in winter. Candidates worth a demo test: `NYTargetR 3.0` and `NYStopATR 2.0`.
+
+### LONDON (1% risk; the module is OFF)
+
+| Setting | Trades | Win % | 2021–23 %/yr | 2024–26 %/yr | Worst drop | Both periods up? |
+|---|---|---|---|---|---|---|
+| DEFAULT (0.618, stop 1.0, 1R, 4 ATR) | 158 | 50.0 | -0.6 | -1.8 | -13.1% | no |
+| LonFibLevel 0.382 | 239 | 46.4 | -2.3 | -4.6 | -32.2% | no |
+| LonFibLevel 0.5 | 195 | 45.6 | -1.9 | -6.4 | -31.1% | no |
+| LonFibLevel 0.786 | 112 | 49.1 | -0.7 | -2.3 | -12.2% | no |
+| LonStopFib 0.886 | 158 | 48.1 | -3.6 | -1.9 | -20.9% | no |
+| LonStopFib 1.272 | 158 | 47.5 | -2.7 | -1.3 | -18.8% | no |
+| LonTargetR 0.5 | 158 | 65.8 | -0.8 | -2.1 | -13.9% | no |
+| LonTargetR 2.0 | 158 | 29.7 | -2.1 | -8.9 | -33.2% | no |
+| LonImpulseATR 2.0 | 920 | 51.2 | -9.7 | +6.3 | -37.4% | no |
+| LonImpulseATR 3.0 | 479 | 51.4 | -4.3 | +2.8 | -24.4% | no |
+| LonImpulseATR 5.0 | 46 | 47.8 | +0.1 | -1.1 | -8.2% | no |
+| LonOrderUntilHour 11 | 101 | 51.5 | +1.5 | -1.7 | -7.2% | no |
+| LonOrderUntilHour 15 | 211 | 49.3 | -3.2 | -0.5 | -18.3% | no |
+
+Not one version made money in both periods, so leave it off.
+
+---
+
+## 10. How we tweak it (one change at a time)
+
+1. **Pick one change** from the tables above, or a new idea.
+2. **I test it first** on the 6 years of data with `backtest/tweak_tests.py`. It must make money in **both** 2021–2023 and 2024–2026 and must not make the worst drop much bigger.
+3. **Change only that input** in MT5 (EA properties → Inputs) and write down the date.
+4. **Run it on demo for at least 4 weeks** (≈15 trades), and send me the log file each week.
+5. **Keep it** only if the demo result is in line with the backtest. **Undo it** if it's clearly worse.
+
+Don't change several settings at once, and don't change things after one bad week. A 5-loss streak is normal for this EA.
+
+**The log file** is at `MQL5\Files\Common\GSS24_<account>_XAUUSD.csv`. In MT5: File → Open Data Folder, go up one level to the *Common* folder, then *Files*. It records every signal, skipped signal (with the reason), order, open and close, with UTC time, module, price, stop, target, lots, spread and equity.
+
+---
+
+## 11. Known limits
+
+- 1-minute bars can't show what happens inside a minute. Stops are assumed hit before targets in the same minute, which is the cautious choice.
+- The backtest uses a fixed $0.15 spread. Real spreads widen around news and the daily rollover. That's why the EA has the spread and news filters, and why the $0.30 test is included.
+- The news filter uses MT5's built-in calendar, which isn't available in the Strategy Tester.
+- The EA has not been compiled on this side (no MetaTrader here). Report any compile error and it will be fixed.
+- Past results don't guarantee future results. This is a demo experiment, not financial advice.
+
+## 12. Files
+
+| File | What it is |
+|---|---|
+| `Gold_Session_Scalper_24H.mq5` | The EA |
+| `GUIDE_GOLD_SESSION_SCALPER_24H.md` | This guide |
+| `gss24_backtest_trades.csv` | Every backtest trade (UTC times, module, direction, result in R, exit reason), including the London module's for reference |
+| `backtest/` | The test code (`engine.py`, `mods.py`, `defaults_test.py`, `tweak_tests.py`), the tweak results (`tweaks.csv`) and `get_data.sh` to download the gold data |

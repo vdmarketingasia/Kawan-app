@@ -1,0 +1,38 @@
+import pandas as pd, numpy as np
+from engine import *; from mods import *
+m1 = load_m1(); ctx = Ctx(m1, spread=0.15, comm=0.07, slip=0.03)
+rows = []
+def show(mod, lbl, t, risk):
+    s = summary(t, risk); good = "BOTH +" if s['dev'] > 0 and s['test'] > 0 else ""
+    rows.append(dict(module=mod, setting=lbl, trades=s['n'], win=round(s['win'],1), per_year=round(s['cagr'],1), y21_23=round(s['dev'],1), y24_26=round(s['test'],1), worst_drop=round(s['dd'],1), **{str(k): round(v,1) for k,v in s['yrs'].items()}))
+    print(f"{mod:6s} {lbl:34s} n={s['n']:4d} win={s['win']:4.1f}% | {s['cagr']:+5.1f}%/yr 21-23 {s['dev']:+5.1f} 24-26 {s['test']:+5.1f} | dd {s['dd']:5.1f}% | " + " ".join(f"{v:+5.1f}" for v in s['yrs'].values()) + "  " + good, flush=True)
+A = dict(k=2.0)
+show("ASIA", "DEFAULT (stretch 2.0)", ctx.run(asia(ctx, **A)), 1)
+for k in (1.5, 1.75, 2.25, 2.5): show("ASIA", f"AsiaStretchATR {k}", ctx.run(asia(ctx, k=k)), 1)
+for s in (2.0, 4.0): show("ASIA", f"AsiaStopATR {s} (target same)", ctx.run(asia(ctx, k=2.0, stop=s, tp=s)), 1)
+for t in (0.0, 1.5): show("ASIA", f"AsiaTargetATR {t}", ctx.run(asia(ctx, k=2.0, tp=t)), 1)
+for e in (6, 8, 9): show("ASIA", f"AsiaExitHour {e}", ctx.run(asia(ctx, k=2.0, exit_h=e)), 1)
+for l in (4, 5): show("ASIA", f"AsiaLastEntryHour {l}", ctx.run(asia(ctx, k=2.0, last=l)), 1)
+show("ASIA", "AsiaStartHour 0", ctx.run(asia(ctx, k=2.0, start=0)), 1)
+for n in (14, 48): show("ASIA", f"AsiaATRPeriodH1 {n}", ctx.run(asia(ctx, k=2.0, atr_n=n)), 1)
+for nm, d in (("Mon", 0), ("Tue", 1), ("Wed", 2), ("Thu", 3), ("Fri", 4)):
+    show("ASIA", f"skip {nm}", ctx.run(asia(ctx, k=2.0, days=tuple(x for x in range(5) if x != d))), 1)
+N = dict(start=14, end=17, stop=2.5, tgt=2.0, max_day=1)
+def nyv(**kw): p = dict(N); p.update(kw); return ctx.run(ny(ctx, **p))
+show("NY", "DEFAULT (14-17, stop 2.5, 2R)", nyv(), 0.25)
+show("NY", "same at 1% risk", nyv(), 1)
+for s in (1.5, 2.0, 3.0): show("NY", f"NYStopATR {s}", nyv(stop=s), 1)
+for t in (1.0, 1.5, 3.0): show("NY", f"NYTargetR {t}", nyv(tgt=t), 1)
+for h in ((12, 17), (13, 17), (14, 16), (14, 18), (15, 17)): show("NY", f"NY hours {h[0]}-{h[1]}", nyv(start=h[0], end=h[1]), 1)
+show("NY", "NYMaxTradesPerDay 2", nyv(max_day=2), 1)
+show("NY", "NYUseH1Trend false", nyv(h1=False), 1)
+for e in ((19, 0), (17, 0)): show("NY", f"NY exit {e[0]}:{e[1]:02d}", nyv(exit_h=e[0], exit_m=e[1]), 1)
+Lb = dict(lvl=0.618, stopfib=1.0, tgt=1.0, imp=4.0)
+def lv(**kw): p = dict(Lb); p.update(kw); return ctx.run(london(ctx, **p))
+show("LONDON", "DEFAULT (0.618, stop 1.0, 1R, 4 ATR)", lv(), 1)
+for x in (0.382, 0.5, 0.786): show("LONDON", f"LonFibLevel {x}", lv(lvl=x, stopfib=max(1.0, x + 0.2)), 1)
+for x in (0.886, 1.272): show("LONDON", f"LonStopFib {x}", lv(stopfib=x), 1)
+for x in (0.5, 2.0): show("LONDON", f"LonTargetR {x}", lv(tgt=x), 1)
+for x in (2.0, 3.0, 5.0): show("LONDON", f"LonImpulseATR {x}", lv(imp=x), 1)
+for x in (11, 15): show("LONDON", f"LonOrderUntilHour {x}", lv(order_until=x), 1)
+pd.DataFrame(rows).to_csv("tweaks.csv", index=False)
