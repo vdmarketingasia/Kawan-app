@@ -30,6 +30,7 @@
 //|    New York               814 trades +20.4%/yr  worst drop -19%   |
 //|    Both together         1063 trades +22.8%/yr  worst drop -19%   |
 //|    Both, position capped at 4.5x equity: +22.7%/yr, drop -17%     |
+//|    Both, with the 3-losses -> 24h pause: +24.5%/yr, drop -15%     |
 //|    London (OFF)           lost money in every version tested      |
 //|  This is NOT a proven winner. Run it on DEMO and compare.         |
 //+------------------------------------------------------------------+
@@ -118,8 +119,8 @@ input double MinStopToSpread       = 3.0;     // Skip if stop distance < this x 
 input int    MaxSlippagePoints     = 50;
 
 input group "9. Protection (whole EA)"
-input int    PauseAfterLosses      = 5;       // Pause all modules after this many losses in a row (0 = off)
-input int    PauseDays             = 2;
+input int    PauseAfterLosses      = 3;       // Pause all modules after this many losses in a row (0 = off)
+input int    PauseHours            = 24;      // Pause length, counted from the close of the last loss
 input double MaxDailyLossPercent   = 3.0;     // No new trades today after this equity loss (%)
 input int    MaxOpenPositions      = 2;       // All modules together
 input bool   UseNewsFilter         = true;    // Skip entries near high-impact news (live/demo only)
@@ -334,7 +335,7 @@ void RefreshStreak()
    }
    g_pauseUntilUTC = 0;
    if(PauseAfterLosses > 0 && g_lossStreak >= PauseAfterLosses && lastLoss > 0)
-      g_pauseUntilUTC = UTCMidnight(ToUTC(lastLoss)) + (PauseDays + 1) * 86400;
+      g_pauseUntilUTC = ToUTC(lastLoss) + PauseHours * 3600;
 }
 void CheckPauseEnd(datetime utcNow)
 {
@@ -470,7 +471,7 @@ void Panel()
                      g_nyTrend, g_signals[M_NY], NYMaxTradesPerDay, g_status[M_NY]);
    s += StringFormat("Risk %.1f%% max per trade, take profit %s\n", MaxRiskPercentPerTrade, UseFixedRewardRisk ? DoubleToString(RewardRiskRatio, 1) + "x the stop" : "per module");
    s += "Open: " + IntegerToString(OpenCount()) + "/" + IntegerToString(MaxOpenPositions) + "   Loss streak: " + IntegerToString(g_lossStreak);
-   s += (g_pauseUntilUTC > u ? "  PAUSED until " + TimeToString(g_pauseUntilUTC, TIME_DATE) : "") + (g_dailyStop ? "   DAILY LOSS STOP" : "");
+   s += (g_pauseUntilUTC > u ? "  PAUSED until " + TimeToString(g_pauseUntilUTC, TIME_DATE | TIME_MINUTES) + " UTC" : "") + (g_dailyStop ? "   DAILY LOSS STOP" : "");
    s += "\nLast: " + g_lastEvent;
    Comment(s);
 }

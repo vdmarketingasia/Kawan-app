@@ -12,6 +12,7 @@ EA file: `Gold_Session_Scalper_24H.mq5` (version 2.10). Symbol: **XAUUSD only**.
 | Max profit **3×** the max loss | `UseFixedRewardRisk = true`, `RewardRiskRatio = 3.0`: take profit = 3 × the stop distance on every trade |
 | Different lot sizes | Lot = 1.5% of equity ÷ stop distance, so a wide stop means a small lot and a tight stop a bigger lot |
 | Buy and sell | Both modules trade both ways |
+| Stop after 3 losses in a row for 24 hours | `PauseAfterLosses = 3`, `PauseHours = 24` |
 | Your account leverage is **5×** | `MaxLeverage = 4.5`: a position is never worth more than 4.5 × equity, so the broker never refuses it for lack of margin |
 | Hold minutes to hours | Asia: 1 to 6 hours. New York: 15 minutes to about 6 hours. Everything is closed the same day |
 
@@ -159,7 +160,7 @@ The hours stay fixed in UTC all year. Your local clock time doesn't change unles
 | Too small for min lot | `SkipIfBelowMinLot` | skip the trade |
 | Max spread | `MaxSpreadUSD` | $0.50 |
 | Stop must be ≥ 3 × spread | `MinStopToSpread` | 3.0 |
-| Pause after losses in a row | `PauseAfterLosses` / `PauseDays` | 5 losses → 2 days off |
+| Pause after losses in a row | `PauseAfterLosses` / `PauseHours` | **3 losses in a row → 24 hours off** (counted from the last loss) |
 | Daily loss limit | `MaxDailyLossPercent` | 3% → no new trades that day, London order deleted |
 | Max open trades together | `MaxOpenPositions` | 2 |
 | News filter | `UseNewsFilter`, `NewsCurrencies`, `NewsMinutesBefore/After` | on, USD + CNY, 30 min before and after |
@@ -167,7 +168,7 @@ The hours stay fixed in UTC all year. Your local clock time doesn't change unles
 | Trading days | `TradeMonday` … `TradeFriday` | all on |
 | Safety close | built in | any trade older than 20 hours is closed |
 
-The losing-streak pause, daily loss limit, max open trades and news filter are **your safety rules**. They are **not** in the backtest, so on demo they can skip a few trades the backtest took.
+The losing-streak pause, daily loss limit, max open trades and news filter are **your safety rules**. Only the pause was tested: on the backtest trades, 3 losses → 24 hours off skipped 51 trades and gave **+24.5% a year with a worst drop of −15.0%**, against +22.8% and −18.9% with no pause (the old 5 losses → 48 hours gave +24.8% and −17.1%). The other rules are not in the backtest, so on demo they can skip a few trades the backtest took.
 
 **Broker time.** `GMTMode = GMT_AUTO` reads your broker's offset live. In the Strategy Tester it uses `ServerGMTOffsetWinter` (usually 2) and `ServerUsesUSDST` (usually true). Check the panel: it shows "UTC now" and the offset. If the UTC time there is wrong, every session will be at the wrong hour.
 
@@ -332,6 +333,8 @@ Most gold EAs and signals that show +20% a month add to a losing trade instead o
 | Martingale: lot ×2 every $5 against, close at +$3 | 32 of 71 | −7.5% | 223 | $224,000 |
 
 A typical grid account doubled to about $2,400, then one long one-way move wiped it out. At your 5× leverage it is worse: the account can't afford the extra levels, and the plain grid was wiped out 11 times. These are simplified tests, so treat the counts as a rough guide.
+
+**With your limits (each group of trades stopped at −1.5% of equity, 24 hours off after 3 losing groups)** the grid and martingale lost money in every version tested. Their wins are small (a $3–5 target is about 0.3–0.5% of $1,000) and the loss is now 1.5%, so they need about 75–80% winners to break even. They won 48–78%. At 5× leverage, $1,000 fell to about $320–390, worst drop about −70%. At 1:500 every version fell below $10. Script: `backtest/grid_martingale_limits_test.py 5` (or `500`).
 
 ## 10. How we tweak it (one change at a time)
 
