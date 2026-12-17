@@ -304,6 +304,23 @@ Not one version made money in both periods, so leave it off.
 
 ---
 
+### Idea tested: bigger lots when the win chance is higher (not used)
+
+The idea: trade only when the win chance is above 60%, and use a bigger lot above 70% and 80%. Tested with `backtest/win_chance_test.py`. A model was fitted on 2021–2023 using momentum, volatility, the day's range, hour and weekday, then checked on 2024–2026.
+
+| Model said | New York, actual win on 2024–26 | Asia, actual win on 2024–26 |
+|---|---|---|
+| below 50% | 50% (259 trades) | 51% (73) |
+| 60–70% | 65% (23) | 50% (18) |
+| 70–80% | 50% (4) | 64% (14) |
+| 80%+ | 67% (3) | 61% (46) |
+
+- On new data, "80%" turned out to be about 60%, and "70%" to be 50–64%. Bigger lots on those trades would be bets on a chance that isn't real.
+- New York had only about 30 such trades in 3 years. A "60% or nothing" rule would leave almost nothing to trade.
+- Win rate and target size trade places. Same New York entries: a 3R target wins 48% (+0.10R a trade), 1R wins 54% (+0.06R), 0.5R wins 65% (+0.03R), 0.3R wins 75% (+0.01R). A higher win rate made **less** money.
+- With a 1:3 target, chance alone gives about 25% winners. A 60% win rate at 1:3 would mean +1.4R a trade, far beyond anything found.
+- On a $1,000 account with 5× leverage, 0.01 lot is already the largest allowed, so there is no bigger lot to step up to.
+
 ## 10. How we tweak it (one change at a time)
 
 1. **Pick one change** from the tables above, or a new idea.
