@@ -321,6 +321,18 @@ The idea: trade only when the win chance is above 60%, and use a bigger lot abov
 - With a 1:3 target, chance alone gives about 25% winners. A 60% win rate at 1:3 would mean +1.4R a trade, far beyond anything found.
 - On a $1,000 account with 5× leverage, 0.01 lot is already the largest allowed, so there is no bigger lot to step up to.
 
+### How the "20% a month" accounts do it: grid and martingale (tested, not used)
+
+Most gold EAs and signals that show +20% a month add to a losing trade instead of closing it. A **grid** adds the same lot every $X against you. A **martingale** adds a bigger lot each time. Either way, the whole basket closes at a small profit when price bounces. Tested with `backtest/grid_martingale_test.py`, Jan 2021 – Nov 2026, starting with $1,000 and 0.01 lot per $1,000, broker leverage 1:500, reloading $1,000 after each wipe-out:
+
+| Strategy | Months at +20% or more | Median month | $1,000 accounts wiped out | Money put in |
+|---|---|---|---|---|
+| Grid: +0.01 lot every $10 against, close at +$5 | 36 of 71 | +20.1% | 46 | $47,000 |
+| Martingale: lot ×1.5 every $5 against, close at +$3 | 34 of 71 | +6.9% | 155 | $156,000 |
+| Martingale: lot ×2 every $5 against, close at +$3 | 32 of 71 | −7.5% | 223 | $224,000 |
+
+A typical grid account doubled to about $2,400, then one long one-way move wiped it out. At your 5× leverage it is worse: the account can't afford the extra levels, and the plain grid was wiped out 11 times. These are simplified tests, so treat the counts as a rough guide.
+
 ## 10. How we tweak it (one change at a time)
 
 1. **Pick one change** from the tables above, or a new idea.
