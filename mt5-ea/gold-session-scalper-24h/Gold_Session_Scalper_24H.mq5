@@ -21,16 +21,19 @@
 //|     order, stop NYStopATR x ATR(M15), target NYTargetR x stop.    |
 //|  20:45-01:00 UTC: no trading (rollover, widest spreads).          |
 //|                                                                  |
+//|  YOUR RULES (v2.1): max loss 1.5% per trade, take profit = 3x the |
+//|  stop distance (1:3) on every module. Lot size changes per trade  |
+//|  so the stop always costs 1.5% of equity.                         |
 //|  Backtest of these defaults on 1-minute gold, Jan 2021-Nov 2026,  |
 //|  $0.15 spread + $7/lot commission + $0.03 slippage:               |
-//|    Asia (1% risk)         249 trades  +1.6%/yr  worst drop -3.3%  |
-//|    New York (0.25% risk)  816 trades  +2.4%/yr  worst drop -5.0%  |
-//|    Both together         1065 trades  +4.0%/yr  worst drop -4.8%  |
-//|    London (OFF)           158 trades  -1.2%/yr at 1% risk         |
+//|    Asia                   249 trades  +2.0%/yr  worst drop -4.8%  |
+//|    New York               814 trades +20.4%/yr  worst drop -19%   |
+//|    Both together         1063 trades +22.8%/yr  worst drop -19%   |
+//|    London (OFF)           lost money in every version tested      |
 //|  This is NOT a proven winner. Run it on DEMO and compare.         |
 //+------------------------------------------------------------------+
 #property copyright "Custom build"
-#property version   "2.00"
+#property version   "2.10"
 #property description "Gold Session Scalper 24H: Asia stretch fade + London Fibonacci pullback + New York EMA pullback. Demo first."
 
 #include <Trade\Trade.mqh>
@@ -55,34 +58,39 @@ input bool   TradeWednesday        = true;
 input bool   TradeThursday         = true;
 input bool   TradeFriday           = true;
 
+input group "3b. Your rules: risk and reward"
+input double MaxRiskPercentPerTrade = 1.5;    // Hard cap: no trade ever risks more than this % of equity
+input bool   UseFixedRewardRisk    = true;    // true = every take profit is RewardRiskRatio x the stop distance
+input double RewardRiskRatio       = 3.0;     // Take profit = this x stop (3.0 = profit 3x the max loss)
+
 input group "4. ASIA module: stretch fade (tested)"
 input bool   AsiaEnabled           = true;
-input double AsiaRiskPercent       = 1.0;     // % of equity lost if the stop is hit
+input double AsiaRiskPercent       = 1.5;     // % of equity lost if the stop is hit (capped by MaxRiskPercentPerTrade)
 input int    AsiaStartHour         = 1;       // Reference = open of the M15 bar starting at this hour (UTC)
 input int    AsiaLastEntryHour     = 6;       // Signals only from M15 bars that start before this hour
 input int    AsiaExitHour          = 7;       // Close any Asia trade at this hour
 input int    AsiaATRPeriodH1       = 24;      // Wilder ATR period on H1
 input double AsiaStretchATR        = 2.0;     // Distance from the reference that triggers a trade (x ATR)
 input double AsiaStopATR           = 3.0;     // Stop loss (x ATR)
-input double AsiaTargetATR         = 3.0;     // Take profit (x ATR, 0 = none)
+input double AsiaTargetATR         = 3.0;     // Take profit (x ATR, 0 = none) - only used when UseFixedRewardRisk = false
 input bool   AsiaTargetAtReference = false;   // Instead: take profit at the reference price (tested: worse)
 
 input group "5. LONDON module: Fibonacci pullback (lost in tests - OFF)"
 input bool   LonEnabled            = false;
-input double LonRiskPercent        = 0.25;
+input double LonRiskPercent        = 1.5;
 input int    LonImpulseStartHour   = 7;       // Impulse is measured from this hour...
 input int    LonImpulseEndHour     = 9;       // ...to this hour (order placed at this time)
 input int    LonATRPeriodM15       = 20;      // Wilder ATR period on M15
 input double LonImpulseATR         = 4.0;     // Impulse must be bigger than this x ATR(M15)
 input double LonFibLevel           = 0.618;   // Limit order at this retracement (0.5 / 0.618)
 input double LonStopFib            = 1.0;     // Stop at this retracement (0.886 / 1.0 = start of the move)
-input double LonTargetR            = 1.0;     // Take profit = this x stop distance
+input double LonTargetR            = 1.0;     // Take profit = this x stop distance - only used when UseFixedRewardRisk = false
 input int    LonOrderUntilHour     = 13;      // Delete the unfilled limit order at this hour
 input int    LonExitHour           = 16;      // Close a London trade at this hour
 
-input group "6. NEW YORK module: EMA trend pullback (experimental)"
+input group "6. NEW YORK module: EMA trend pullback"
 input bool   NYEnabled             = true;
-input double NYRiskPercent         = 0.25;
+input double NYRiskPercent         = 1.5;
 input int    NYStartHour           = 14;      // Signals from M15 bars that start at/after this hour...
 input int    NYEndHour             = 17;      // ...and before this hour
 input int    NYExitHour            = 20;      // Close a New York trade at NYExitHour:NYExitMinute
@@ -93,13 +101,13 @@ input int    NYTrendEMAH1          = 50;      // H1 trend EMA (must agree and be
 input bool   NYUseH1Trend          = true;
 input int    NYATRPeriodM15        = 14;
 input double NYStopATR             = 2.5;     // Stop loss (x ATR M15)
-input double NYTargetR             = 2.0;     // Take profit = this x stop distance
+input double NYTargetR             = 3.0;     // Take profit = this x stop distance - only used when UseFixedRewardRisk = false
 input int    NYMaxTradesPerDay     = 1;
 
 input group "7. Position size"
 input ENUM_LOT_MODE LotMode        = LOT_RISK_PERCENT;
 input double FixedLot              = 0.01;    // Lot size for every module when LotMode = LOT_FIXED
-input double MaxLot                = 0.10;    // Never trade more than this
+input double MaxLot                = 1.00;    // Never trade more than this (at 1.5% risk a $10k account needs up to ~0.3 lot)
 input double MaxLeverage           = 20.0;    // Position value / equity cap
 input bool   SkipIfBelowMinLot     = true;    // Risk mode: skip (true) or trade the minimum lot (false) if size < min lot
 
@@ -151,7 +159,9 @@ string   g_nyTrend        = "-";
 long Magic(int m) { return MagicBase + 1 + m; }
 int  ModOfMagic(long mg) { long k = mg - MagicBase - 1; return (k >= 0 && k <= 2) ? (int)k : -1; }
 bool Enabled(int m) { return m == M_ASIA ? AsiaEnabled : m == M_LON ? LonEnabled : NYEnabled; }
-double RiskPct(int m) { return m == M_ASIA ? AsiaRiskPercent : m == M_LON ? LonRiskPercent : NYRiskPercent; }
+double RiskPct(int m) { double r = m == M_ASIA ? AsiaRiskPercent : m == M_LON ? LonRiskPercent : NYRiskPercent; return MathMin(r, MaxRiskPercentPerTrade); }
+// take-profit distance for a module, given its stop distance and its own target setting
+double TargetDist(double sd, double ownTarget) { return UseFixedRewardRisk ? RewardRiskRatio * sd : ownTarget; }
 
 //+------------------------------------------------------------------+
 //| Time helpers                                                     |
@@ -447,7 +457,7 @@ void Panel()
 {
    if(!ShowPanel) return;
    datetime u = ToUTC(TimeCurrent());
-   string s = "GOLD SESSION SCALPER 24H v2.00   (" + (AccountInfoInteger(ACCOUNT_TRADE_MODE) == ACCOUNT_TRADE_MODE_REAL ? "REAL" : "DEMO") + ")\n";
+   string s = "GOLD SESSION SCALPER 24H v2.10   (" + (AccountInfoInteger(ACCOUNT_TRADE_MODE) == ACCOUNT_TRADE_MODE_REAL ? "REAL" : "DEMO") + ")\n";
    s += "UTC now: " + TimeToString(u, TIME_DATE | TIME_MINUTES) + "   server offset: " + DoubleToString(ServerOffsetSec(TimeCurrent()) / 3600.0, 1) + "h";
    s += "   spread: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_ASK) - SymbolInfoDouble(_Symbol, SYMBOL_BID), _Digits) + "\n";
    s += StringFormat("ASIA    %s %02d-%02d UTC  ref %s  ATR(H1) %s  signals %d/1  | %s\n", OnOff(AsiaEnabled), AsiaStartHour, AsiaExitHour,
@@ -457,6 +467,7 @@ void Panel()
                      g_lonPx > 0 ? DoubleToString(g_lonPx, _Digits) : "-", g_status[M_LON]);
    s += StringFormat("NEWYORK %s %02d-%02d:%02d UTC  H1 trend %s  signals %d/%d  | %s\n", OnOff(NYEnabled), NYStartHour, NYExitHour, NYExitMinute,
                      g_nyTrend, g_signals[M_NY], NYMaxTradesPerDay, g_status[M_NY]);
+   s += StringFormat("Risk %.1f%% max per trade, take profit %s\n", MaxRiskPercentPerTrade, UseFixedRewardRisk ? DoubleToString(RewardRiskRatio, 1) + "x the stop" : "per module");
    s += "Open: " + IntegerToString(OpenCount()) + "/" + IntegerToString(MaxOpenPositions) + "   Loss streak: " + IntegerToString(g_lossStreak);
    s += (g_pauseUntilUTC > u ? "  PAUSED until " + TimeToString(g_pauseUntilUTC, TIME_DATE) : "") + (g_dailyStop ? "   DAILY LOSS STOP" : "");
    s += "\nLast: " + g_lastEvent;
@@ -471,7 +482,7 @@ int OnInit()
    string s = _Symbol; StringToUpper(s);
    if(StringFind(s, "XAU") < 0 && StringFind(s, "GOLD") < 0)
       Print("[GSS24] Warning: built and tested for gold (XAUUSD) only. Symbol here: ", _Symbol);
-   if(AsiaStopATR <= 0 || AsiaStretchATR <= 0 || AsiaExitHour <= AsiaStartHour || AsiaLastEntryHour > AsiaExitHour ||
+   if(MaxRiskPercentPerTrade <= 0 || (UseFixedRewardRisk && RewardRiskRatio <= 0) || AsiaStopATR <= 0 || AsiaStretchATR <= 0 || AsiaExitHour <= AsiaStartHour || AsiaLastEntryHour > AsiaExitHour ||
       LonImpulseEndHour <= LonImpulseStartHour || LonOrderUntilHour < LonImpulseEndHour || LonExitHour <= LonImpulseEndHour ||
       LonFibLevel <= 0 || LonStopFib <= LonFibLevel || NYStopATR <= 0 || NYEndHour <= NYStartHour || NYFastEMA >= NYSlowEMA)
    { Alert("Gold Session Scalper 24H: invalid inputs."); return INIT_PARAMETERS_INCORRECT; }
@@ -576,7 +587,8 @@ void RunAsia(datetime barSrv, datetime barUTC, datetime serverNow, datetime utcN
    int dir = dev < -AsiaStretchATR * g_asiaATR ? 1 : dev > AsiaStretchATR * g_asiaATR ? -1 : 0;
    if(dir == 0) { g_status[M_ASIA] = StringFormat("watching: %.2f ATR from ref (need %.2f)", dev / g_asiaATR, AsiaStretchATR); return; }
    g_signals[M_ASIA]++;                         // a signal uses the day's slot even if a filter skips it (as in the backtest)
-   MarketOrder(M_ASIA, dir, AsiaStopATR * g_asiaATR, AsiaTargetATR * g_asiaATR, AsiaTargetAtReference ? g_asiaRef : 0,
+   MarketOrder(M_ASIA, dir, AsiaStopATR * g_asiaATR, TargetDist(AsiaStopATR * g_asiaATR, AsiaTargetATR * g_asiaATR),
+               (AsiaTargetAtReference && !UseFixedRewardRisk) ? g_asiaRef : 0,
                StringFormat("close %.2f is %.2f ATR from ref %.2f", close, dev / g_asiaATR, g_asiaRef), serverNow, utcNow);
 }
 
@@ -622,8 +634,8 @@ void RunLondon(datetime barSrv, datetime barUTC, datetime serverNow, datetime ut
    double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK), bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
    bool already = (dir == 1) ? ask <= px : bid >= px;   // price is already past the level: take it now (as in the backtest)
    string note = StringFormat("impulse %.2f-%.2f (%.1f ATR), fib %.3f", lo, hi, rng / atr, LonFibLevel);
-   if(already) { MarketOrder(M_LON, dir, sd, LonTargetR * sd, 0, note + " already reached", serverNow, utcNow); return; }
-   double sl = NormalizeDouble(px - dir * sd, _Digits), tp = NormalizeDouble(px + dir * LonTargetR * sd, _Digits);
+   if(already) { MarketOrder(M_LON, dir, sd, TargetDist(sd, LonTargetR * sd), 0, note + " already reached", serverNow, utcNow); return; }
+   double sl = NormalizeDouble(px - dir * sd, _Digits), tp = NormalizeDouble(px + dir * TargetDist(sd, LonTargetR * sd), _Digits);
    datetime exp = ToServer(UTCMidnight(barUTC) + LonOrderUntilHour * 3600);
    trade.SetExpertMagicNumber(Magic(M_LON));
    Log(M_LON, "LIMIT_PLACED", dir, px, sl, tp, lots, note);
@@ -666,7 +678,7 @@ void RunNY(datetime barSrv, datetime barUTC, datetime serverNow, datetime utcNow
    g_signals[M_NY]++;
    ulong t; if(ModPosition(M_NY, t)) { Log(M_NY, "SIGNAL_SKIPPED", dir, r[i].close, 0, 0, 0, "already in a trade"); g_status[M_NY] = "signal while in a trade"; return; }
    double sd = NYStopATR * g_nyATR;
-   MarketOrder(M_NY, dir, sd, NYTargetR * sd, 0, StringFormat("pullback to EMA%d %.2f, ATR %.2f, H1 %s", NYFastEMA, g_nyE20, g_nyATR, g_nyTrend), serverNow, utcNow);
+   MarketOrder(M_NY, dir, sd, TargetDist(sd, NYTargetR * sd), 0, StringFormat("pullback to EMA%d %.2f, ATR %.2f, H1 %s", NYFastEMA, g_nyE20, g_nyATR, g_nyTrend), serverNow, utcNow);
 }
 
 //+------------------------------------------------------------------+

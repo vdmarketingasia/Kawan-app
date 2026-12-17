@@ -1,8 +1,18 @@
 # Gold Session Scalper 24H: full rules, settings and tweak guide
 
-EA file: `Gold_Session_Scalper_24H.mq5` (version 2.00). Symbol: **XAUUSD only**. Chart timeframe: any; the EA reads M15 and H1 by itself.
+EA file: `Gold_Session_Scalper_24H.mq5` (version 2.10). Symbol: **XAUUSD only**. Chart timeframe: any; the EA reads M15 and H1 by itself.
 
 > **Demo first.** The EA refuses to run on a real account unless you set `AllowRealAccount = true`. Run it on demo for at least 2–3 months before thinking about real money.
+
+## Your rules (v2.10)
+
+| Your rule | How the EA does it |
+|---|---|
+| Max loss **1.5%** per trade | Every module risks 1.5% (`AsiaRiskPercent`, `NYRiskPercent`), and `MaxRiskPercentPerTrade = 1.5` caps all of them |
+| Max profit **3×** the max loss | `UseFixedRewardRisk = true`, `RewardRiskRatio = 3.0`: take profit = 3 × the stop distance on every trade |
+| Different lot sizes | Lot = 1.5% of equity ÷ stop distance, so a wide stop means a small lot and a tight stop a bigger lot |
+| Buy and sell | Both modules trade both ways |
+| Hold minutes to hours | Asia: 1 to 6 hours. New York: 15 minutes to about 6 hours. Everything is closed the same day |
 
 ---
 
@@ -37,7 +47,7 @@ The hours stay fixed in UTC all year. Your local clock time doesn't change unles
 
 ---
 
-## 3. MODULE 1: ASIA stretch fade (ON, 1% risk)
+## 3. MODULE 1: ASIA stretch fade (ON, 1.5% risk)
 
 **Rules, step by step**
 1. **Reference price** = the **open** of the M15 bar that starts at **01:00 UTC**.
@@ -46,29 +56,29 @@ The hours stay fixed in UTC all year. Your local clock time doesn't change unles
    - close **below** reference − **2.0 × ATR** → **BUY** at market;
    - close **above** reference + **2.0 × ATR** → **SELL** at market.
 4. Only the **first** signal of the day counts. If a filter skips it, there is no second chance that day. That's how the backtest works too.
-5. **Stop loss** = 3.0 × ATR from entry. **Take profit** = 3.0 × ATR from entry.
-6. **Time exit:** anything still open at **07:00 UTC** is closed. 92% of trades end this way.
+5. **Stop loss** = 3.0 × ATR from entry. **Take profit** = 9.0 × ATR from entry (3 × the stop, your 1:3 rule).
+6. **Time exit:** anything still open at **07:00 UTC** is closed. 98% of trades end this way: a 9 × ATR move in a few Asia hours almost never happens, so the take profit is a ceiling, and most trades close with a small win or loss at 07:00.
 
 **Settings**
 
 | Input | Default | Meaning |
 |---|---|---|
 | `AsiaEnabled` | true | Module on/off |
-| `AsiaRiskPercent` | 1.0 | % of equity lost if the stop is hit |
+| `AsiaRiskPercent` | 1.5 | % of equity lost if the stop is hit |
 | `AsiaStartHour` | 1 | Hour (UTC) of the reference bar |
 | `AsiaLastEntryHour` | 6 | No new signals from bars starting at/after this hour |
 | `AsiaExitHour` | 7 | Close time (UTC) |
 | `AsiaATRPeriodH1` | 24 | ATR length on H1 |
 | `AsiaStretchATR` | **2.0** | How far price must stretch (× ATR) to trade. The earlier EA used 1.5; 2.0 tested better in both periods |
 | `AsiaStopATR` | 3.0 | Stop distance (× ATR) |
-| `AsiaTargetATR` | 3.0 | Target distance (× ATR); 0 = no target, time exit only |
-| `AsiaTargetAtReference` | false | Use the reference price as the target instead (tested worse) |
+| `AsiaTargetATR` | 3.0 | Only used if `UseFixedRewardRisk = false` (then 0 = no target) |
+| `AsiaTargetAtReference` | false | Only used if `UseFixedRewardRisk = false`: target at the reference price (tested worse) |
 
-**Backtest (1% risk):** 249 trades in 6 years (about 1 every 6 trading days), 51.8% winners, **+1.6% a year**, worst drop −3.3%.
+**Backtest (1.5% risk, 1:3):** 249 trades in 6 years (about 1 every 6 trading days), 51.8% winners, **+2.0% a year**, worst drop −4.8%.
 
 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026* |
 |---|---|---|---|---|---|
-| +3.5% | −0.7% | +1.5% | +0.8% | +3.9% | +0.1% |
+| +5.2% | −2.0% | +1.9% | +1.6% | +5.7% | −0.7% |
 
 ---
 
@@ -86,34 +96,34 @@ The hours stay fixed in UTC all year. Your local clock time doesn't change unles
 | Input | Default | Meaning |
 |---|---|---|
 | `LonEnabled` | **false** | Off because every tested version lost money |
-| `LonRiskPercent` | 0.25 | Risk if you switch it on |
+| `LonRiskPercent` | 1.5 | Risk if you switch it on |
 | `LonImpulseStartHour` / `LonImpulseEndHour` | 7 / 9 | Window that defines the move |
 | `LonATRPeriodM15` | 20 | ATR length on M15 |
 | `LonImpulseATR` | 4.0 | Minimum move size (× ATR) |
 | `LonFibLevel` | 0.618 | Entry retracement |
 | `LonStopFib` | 1.0 | Stop retracement (must be bigger than `LonFibLevel`) |
-| `LonTargetR` | 1.0 | Target in multiples of the stop distance |
+| `LonTargetR` | 1.0 | Only used if `UseFixedRewardRisk = false` |
 | `LonOrderUntilHour` | 13 | Delete the unfilled order at this hour |
 | `LonExitHour` | 16 | Close time |
 
-**Backtest (1% risk):** 158 trades, 50.0% winners, **−1.2% a year**, worst drop −13%. It lost money in both 2021–2023 and 2024–2026 in all 13 versions tested (section 9).
+**Backtest at your rules (1.5%, 1:3):** 157 trades, 26.1% winners, **−7.9% a year**, worst drop −49%. At 1% risk and a 1R target it was −1.2% a year. It lost money in both 2021–2023 and 2024–2026 in all 13 versions tested (section 9).
 
 ---
 
-## 5. MODULE 3: NEW YORK EMA trend pullback (ON, 0.25% risk, experimental)
+## 5. MODULE 3: NEW YORK EMA trend pullback (ON, 1.5% risk)
 
 **Rules, step by step (M15 bars, checked at each bar close)**
 1. **Trend on M15:** EMA 20 above EMA 50 for an uptrend, below it for a downtrend.
 2. **Trend on H1:** the last closed H1 bar is above EMA 50, and EMA 50 is higher than it was 3 bars ago. Mirror rule for a downtrend. Both timeframes must agree.
 3. **Pullback signal (uptrend):** the previous M15 bar's low touched or went below EMA 20, and the bar that just closed is **bullish** (close > open) and **closes above** EMA 20 → **BUY** at market. Mirror rule for sells.
 4. Only M15 bars that **start between 14:00 and 16:45 UTC** count. Max **1 signal a day**.
-5. **Stop** = 2.5 × ATR(14) on M15. **Target** = 2 × the stop distance (2R).
-6. **Time exit** at **20:45 UTC**. 55% of trades end this way.
+5. **Stop** = 2.5 × ATR(14) on M15. **Target** = 3 × the stop distance (3R, your 1:3 rule).
+6. **Time exit** at **20:45 UTC**. 61% of trades end this way, 33% at the stop and 5% at the 3R target.
 
 | Input | Default | Meaning |
 |---|---|---|
 | `NYEnabled` | true | Module on/off |
-| `NYRiskPercent` | **0.25** | Kept small: this module made most of its profit in the 2024–2026 gold rally |
+| `NYRiskPercent` | **1.5** | Your max loss per trade. Most of its profit came in the 2024–2026 gold rally |
 | `NYStartHour` / `NYEndHour` | 14 / 17 | Entry window (UTC) |
 | `NYExitHour` / `NYExitMinute` | 20 / 45 | Close time |
 | `NYFastEMA` / `NYSlowEMA` | 20 / 50 | M15 trend and pullback EMAs |
@@ -121,14 +131,14 @@ The hours stay fixed in UTC all year. Your local clock time doesn't change unles
 | `NYUseH1Trend` | true | Require H1 agreement |
 | `NYATRPeriodM15` | 14 | ATR length on M15 |
 | `NYStopATR` | 2.5 | Stop distance (× ATR) |
-| `NYTargetR` | 2.0 | Target in multiples of the stop |
+| `NYTargetR` | 3.0 | Only used if `UseFixedRewardRisk = false` |
 | `NYMaxTradesPerDay` | 1 | Signals allowed per day |
 
-**Backtest (0.25% risk):** 816 trades, 48.4% winners, **+2.4% a year**, worst drop −5.0%.
+**Backtest (1.5% risk, 1:3):** 814 trades, 47.9% winners, **+20.4% a year**, worst drop −19.4%.
 
 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026* |
 |---|---|---|---|---|---|
-| +0.4% | +3.9% | −2.4% | +4.5% | +4.7% | +3.1% |
+| +16.5% | +26.4% | −4.5% | +34.2% | +26.7% | +23.9% |
 
 **Be careful with this one.** I chose the 14:00–17:00 window after looking at all 6 years, so the backtest flatters it. The 12:00–17:00 window, which is almost the same idea, lost 8% a year in 2021–2023. Treat this module as something to prove on demo.
 
@@ -141,7 +151,9 @@ The hours stay fixed in UTC all year. Your local clock time doesn't change unles
 | Demo only | `AllowRealAccount` | false |
 | Magic numbers | `MagicBase` | 26121700 (+1 Asia, +2 London, +3 New York) |
 | Lot size mode | `LotMode` | risk % (or `LOT_FIXED` with `FixedLot` 0.01) |
-| Max lot per trade | `MaxLot` | 0.10 |
+| Max risk per trade | `MaxRiskPercentPerTrade` | 1.5% (caps every module) |
+| Take profit rule | `UseFixedRewardRisk` / `RewardRiskRatio` | true / 3.0 (TP = 3 × stop) |
+| Max lot per trade | `MaxLot` | 1.00 |
 | Max leverage | `MaxLeverage` | 20× equity |
 | Too small for min lot | `SkipIfBelowMinLot` | skip the trade |
 | Max spread | `MaxSpreadUSD` | $0.50 |
@@ -158,30 +170,39 @@ The losing-streak pause, daily loss limit, max open trades and news filter are *
 
 **Broker time.** `GMTMode = GMT_AUTO` reads your broker's offset live. In the Strategy Tester it uses `ServerGMTOffsetWinter` (usually 2) and `ServerUsesUSDST` (usually true). Check the panel: it shows "UTC now" and the offset. If the UTC time there is wrong, every session will be at the wrong hour.
 
-**Lot size example.** $10,000 demo account, Asia risk 1% = $100. If ATR(H1) is $8, the stop is $24 per ounce, so 100 / (24 × 100 oz) = 0.04 lot. For New York at 0.25% risk the same account trades about 0.01–0.02 lot. On a $1,000 account, risk mode is often below the 0.01 minimum, so trades are skipped. Use `LotMode = LOT_FIXED` and `FixedLot = 0.01` in that case.
+**Lot size example.** $10,000 demo account, risk 1.5% = $150. Asia: if ATR(H1) is $8, the stop is $24 per ounce, so 150 / (24 × 100 oz) = 0.06 lot, and the take profit is $72 away. New York: if ATR(M15) is $3, the stop is $7.50, so 150 / (7.5 × 100) = 0.2 lot, take profit $22.50 away. So the lot changes every trade but the loss at the stop is always about $150 and the win at the target about $450. On a $1,000 account the lot can fall below the 0.01 minimum, and those trades are skipped.
 
 ---
 
-## 7. Backtest of the defaults (Asia 1% + New York 0.25%)
+## 7. Backtest of the defaults (Asia + New York, 1.5% risk each, 1:3)
 
 Data: 1-minute gold bars from Jan 2021 to Nov 13, 2026, about 2 million bars. Costs: **$0.15 spread + $7/lot commission + $0.03 slippage**. Each trade enters on the minute after its signal, and the stop is checked before the target. The full trade list is in `gss24_backtest_trades.csv`.
 
 | | Trades | Win % | Per year | Worst drop |
 |---|---|---|---|---|
-| **Both modules** | **1,065** (≈3.5/week) | 49.2% | **+4.0%** | **−4.8%** |
-| Same with a $0.30 spread | 1,065 | 48.4% | +3.2% | −5.6% |
+| **Both modules** | **1,063** (≈3.5/week) | 48.8% | **+22.8%** | **−18.9%** |
+| Same with a $0.30 spread | 1,062 | 47.9% | +18.3% | −22.0% |
+| Same with $0.15 spread and no commission | 1,063 | | +25.0% | −17.3% |
 
 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026* |
 |---|---|---|---|---|---|
-| +3.9% | +3.2% | −0.9% | +5.3% | +8.8% | +3.2% |
+| +22.6% | +23.9% | −2.6% | +36.3% | +33.9% | +23.1% |
 
 \* 2026 runs to Nov 13.
 
 **What to expect, honestly:**
-- +4% a year is **small**. Simply holding gold did −4%, −0.4%, +13%, +27%, +65% and −10% in those years.
-- The real result will be **lower** than the backtest: settings were chosen on the same data, and real fills, requotes and news spikes cost more.
-- It loses about half its trades. 5–8 losses in a row will happen.
-- More risk per trade means bigger swings, not a better strategy. New York at 1% risk made +9.3% a year but with a −19% drop and −9.7% in 2023.
+- At 1.5% risk a trade the swings are big. The worst drop was **−19%**, and 5–8 losses in a row (−7.5% to −12%) will happen.
+- Almost all the profit is New York, and most of that came in 2024–2026, when gold rallied hard. 2023 lost money.
+- I chose the 14:00 New York start after looking at all 6 years, so the backtest flatters it. The real result will be **lower**: real fills, requotes and news spikes cost more.
+- The 3R target is rarely reached (5% of New York trades). Most trades close at the session end with a partial win or loss. The 1:3 rule caps the win; it doesn't make 3R wins common.
+
+### How these two were picked: what I tested under your rules
+
+1. **Chart analysis (2021–2026, 1-minute gold).** On 1, 5, 15, 60 and 240-minute bars, the next bar's direction is not predictable from the last one (correlation about 0). Random entries with a 1:3 stop and target hit the target 24–26% of the time, which is exactly chance for 1:3. The first hour of each session continues in the same direction only 48–50% of the time, and breaks of the Asia range hold 49–51%. 13:00–16:00 UTC has twice the range of other hours, but no hour has a reliable up or down drift.
+2. **1,236 strategy settings** at 1.5% risk with a 3R target: breakouts (Donchian, pre-New York bracket, previous day high/low), pullbacks on several timeframes, volatility expansion, RSI(2), MACD, Turtle Soup and more, holding from 1 minute to the session end.
+3. **Spread decides everything for short holds.** The 1-minute strategies made +84% to +169% a year with zero spread, but lose 96–99% of the account at a $0.15 spread. Their break-even spread is about $0.02, which no broker gives on gold.
+4. **Fair test.** Picking the best setting of each family on 2021–2023 gave +16.7% a year there, then **−6.7% a year** on 2024–2026. The pre-New York bracket looked good until I simulated it as a real one-cancels-other order: then it was profitable in only 2 of 6 years.
+5. **Result:** the only setups that kept making money with a real spread, under your 1.5% / 1:3 rules, are the two modules already in this EA. So v2.10 keeps their entries and changes only the risk and the take profit.
 
 ---
 
@@ -202,6 +223,8 @@ Data: 1-minute gold bars from Jan 2021 to Nov 13, 2026, about 2 million bars. Co
 ## 9. Tweak results: what each change did
 
 Each row changes **one** setting and keeps the others at default. "Both periods up?" asks whether it made money in 2021–2023 **and** 2024–2026. That's the minimum bar for keeping a change. Costs: $0.15 spread + commission + slippage.
+
+> These tables were run on the **v2.00** defaults (Asia target 3 × ATR, New York target 2R) at 1% risk. Percentages grow about 1.5× at your 1.5% risk. The NY row `NYTargetR 3.0` is the setting v2.10 now uses.
 
 ### ASIA (1% risk)
 
@@ -232,7 +255,7 @@ Each row changes **one** setting and keeps the others at default. "Both periods 
 
 Most changes stay positive, which is a good sign the edge isn't one lucky number. It's small, though. Candidates worth a demo test: `AsiaExitHour 9` and `AsiaATRPeriodH1 48`.
 
-### NEW YORK (shown at **1% risk** so the differences are visible; the EA default is 0.25%)
+### NEW YORK (1% risk, v2.00 defaults)
 
 | Setting | Trades | Win % | 2021–23 %/yr | 2024–26 %/yr | Worst drop | Both periods up? |
 |---|---|---|---|---|---|---|
@@ -253,7 +276,7 @@ Most changes stay positive, which is a good sign the edge isn't one lucky number
 | NY exit 19:00 | 818 | 48.9 | +0.8 | +13.1 | -18.2% | yes |
 | NY exit 17:00 | 814 | 49.6 | +2.8 | +14.1 | -11.5% | yes |
 
-Starting at 12:00 or 13:00 UTC turns 2021–2023 into big losses, so the **14:00 start matters**. That's right after the US stock market opens, at 13:30 UTC in summer and 14:30 UTC in winter. Candidates worth a demo test: `NYTargetR 3.0` and `NYStopATR 2.0`.
+Starting at 12:00 or 13:00 UTC turns 2021–2023 into big losses, so the **14:00 start matters**. That's right after the US stock market opens, at 13:30 UTC in summer and 14:30 UTC in winter. `NYTargetR 3.0` is now the default (your 1:3 rule). Next candidate worth a demo test: `NYStopATR 2.0`.
 
 ### LONDON (1% risk; the module is OFF)
 
